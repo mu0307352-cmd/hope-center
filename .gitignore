@@ -1,0 +1,10 @@
+# local / secret files — never commit
+.firebase/
+node_modules/
+.env
+.env.*
+credentials*
+*.txt
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.claude/

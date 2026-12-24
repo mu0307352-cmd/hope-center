@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hope Speech-Hearing Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17303b;--mut:#5d7480;--bg:#f2f6f7;--card:#fff;--line:#dbe5e8;--pri:#0e7c86;--pri2:#0a5c64;--warn:#d9573b;--ok:#2f9e6b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--ink);color:#cfe3e8;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:17px;color:#fff;margin:0 8px 2px}nav small{display:block;margin:0 8px 16px;color:#8fb0b8}
+nav a{display:block;padding:9px 12px;border-radius:8px;color:inherit;text-decoration:none;cursor:pointer}
+nav a.on,nav a:hover{background:var(--pri);color:#fff}
+main{padding:22px;min-width:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar h2{margin:0;flex:1;font-size:22px}
+input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.bar input{width:220px}
+button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:700}
+button:hover{background:var(--pri2)}button.g{background:#e6eef0;color:var(--ink)}button.d{background:var(--warn)}button.s{padding:4px 9px;font-size:13px}
+:focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#eaf1f3;font-size:13px}tr:last-child td{border:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:24px}.tile span{color:var(--mut);font-size:13px}.tile.n{border-left-color:var(--warn)}.tile.p{border-left-color:var(--ok)}
+.chart{display:flex;gap:14px;align-items:flex-end;height:170px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.chart div{flex:1;text-align:center;font-size:12px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.chart i{display:inline-block;width:42%;margin:0 1%;border-radius:4px 4px 0 0;background:var(--pri)}.chart i.e{background:var(--warn)}
+dialog{border:0;border-radius:12px;padding:20px;width:min(520px,94vw);box-shadow:0 20px 60px #0004}
+dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#login{max-width:340px;margin:12vh auto;background:#fff;padding:26px;border-radius:12px;border:1px solid var(--line)}
+.err{color:var(--warn);min-height:20px}.pill{padding:2px 9px;border-radius:99px;background:#e6eef0;font-size:12px}
+.pill.Attended,.pill.Active,.pill.Present{background:#d6f0e3}.pill.Absent,.pill.Cancelled{background:#fbdcd4}
+@media(max-width:760px){.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
+[hidden]{display:none!important}
+.tot{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;text-align:right}
+.tile[data-go]{cursor:pointer}.tile[data-go]:hover{box-shadow:0 2px 10px #0002}
+.mh td{background:#0e7c86;color:#fff;font-weight:700}.ms td{background:#eaf1f3}.tot:empty{display:none}
+.pend td{background:#fdecea;color:#b42318}
+.det td{background:#f7fafb;white-space:normal}tfoot td{background:#eaf1f3}
+</style></head><body>
+<div id="root"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* 1) PASTE YOUR FIREBASE CONFIG HERE (Firebase Console > Project settings > Your apps) */
+const cfg={apiKey:"AIzaSyDan1cG7EAeXdYt5EbKg1hQIPeLa16BubA",authDomain:"hope-speech-hearing-center.firebaseapp.com",projectId:"hope-speech-hearing-center",storageBucket:"hope-speech-hearing-center.firebasestorage.app",messagingSenderId:"158039736072",appId:"1:158039736072:web:ddd7fd8bfccbb7e6be76bd"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+
+const DIAG=["Autism Spectrum Disorder (ASD)", "Attention-Deficit/Hyperactivity Disorder (ADHD)", "Speech Delay", "Language Delay and Developmental Language Disorder (DLD)", "Speech Sound and Articulation Disorders", "Stammering (Stuttering)", "Hearing Impairment and Hearing Loss", "Intellectual Disability", "Global Developmental Delay (GDD)", "Down Syndrome", "Cerebral Palsy", "Learning Disabilities (Dyslexia, Dysgraphia, and Dyscalculia)", "Behavioral and Emotional Regulation Difficulties", "Sensory Processing Difficulties", "Social Communication Disorders", "Voice Disorders and Hoarseness", "Childhood Apraxia of Speech", "Feeding and Oral-Motor Difficulties", "Developmental Coordination Difficulties", "Communication Difficulties Associated with Neurological Disorders", "Other"];
+// field: [key,label,type,required,options]  (type "ref" => options is a collection name)
+const M={
+ patients:{t:"Clients",f:[["name","Full name","text",1],["age","Age","number"],["gender","Gender","select",0,["Male","Female"]],["phone","Phone","tel"],["guardian","Guardian","text"],["address","Address","text"],["diagnosis","Diagnosis","select",0,DIAG],["status","Status","select",1,["Active","Discharged","Child on leave"]],["reason","Reason / comments (why discharged or on leave)","textarea"]],cols:["name","age","phone","diagnosis","status","reason"]},
+ appointments:{t:"Appointments & attendance",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["time","Time","time"],["therapist","Therapist","text"],["status","Attendance","select",1,["Scheduled","Attended","Absent","Cancelled"]]],cols:["date","time","patient","therapist","status"]},
+ fees:{t:"Fees, invoices & receipts",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["month","Fee for the month of","month"],["due","Due date","date"],["sub","Submission date","date"],["type","Fee type","select",1,["Monthly fee","Admission fee","Comprehensive assessment fee","General assessment fee","Others"]],["amount","Amount (Rs)","number",1],["method","Paid by","select",0,["Cash","Bank transfer","Easypaisa/JazzCash"]],["note","Note","text"]],cols:["receipt","date","patient","type","month","amount","due","sub","method"]},
+ ledger:{t:"Income & expenses",f:[["date","Date","date",1],["kind","Type","select",1,["Income from fee","Income from assessment","Income from general assessment","Other expenses"]],["category","Category","select",0,["Salary","Rent","Utilities","Equipment","Supplies","Donation","Other"]],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","kind","category","desc","amount"]},
+ staff:{t:"Staff & interns",f:[["name","Name","text",1],["kind","Type","select",1,["Staff","Intern"]],["role","Role / department","text"],["phone","Phone","tel"],["salary","Salary / stipend","number"],["start","Start date","date"],["end","End date","date"],["status","Status","select",0,["Active","Left"]]],cols:["name","kind","role","phone","salary","status"]},
+ progress:{t:"Client progress reports",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["therapist","Therapist","text"],["goal","Therapy goal","text"],["activity","Activities done","textarea"],["score","Progress score (1-100)","number",1],["notes","Notes / home plan","textarea"]],cols:["date","patient","goal","score","therapist"]},
+ staffatt:{t:"Staff daily attendance",f:[["staff","Staff / intern","ref",1,"staff"],["date","Date","date",1],["status","Status","select",1,["Present","Absent","Leave","Late"]],["in","Check-in","time"],["out","Check-out","time"],["note","Note","text"]],cols:["date","staff","status","in","out"]},
+ assess:{t:"Income",col:"ledger",perm:"ledger",flt:x=>!isExp(x),f:[["date","Date","date",1],["kind","Assessment type","select",1,["Assessment","General assessment"]],["patient","Client","ref",0,"patients"],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","kind","patient","desc","amount"]},
+ expense:{t:"Expenses",col:"ledger",perm:"ledger",flt:x=>isExp(x),fixed:{kind:"Other expenses"},f:[["date","Date","date",1],["category","Category","select",0,["Salary","Rent","Utilities","Equipment","Supplies","Donation","Other"]],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","category","desc","amount"]}
+};
+const NAV=[["dashboard","Dashboard"],["patients","Clients"],["appointments","Appointments"],["fees","Fees & receipts"],["ledger","Accounts"],["staff","Staff & interns"],["staffatt","Staff attendance"],["progress","Progress reports"],["reports","Reports"],["users","Users & backup"]];
+const PERM={admin:"*",
+ reception:{dashboard:"r",patients:"w",appointments:"w",fees:"w",progress:"r",staffatt:"w"},
+ accounts:{dashboard:"r",fees:"w",ledger:"w",reports:"r",patients:"r"},
+ therapist:{dashboard:"r",patients:"r",appointments:"w",progress:"w"},
+ intern:{dashboard:"r",patients:"r",appointments:"r",progress:"w"}};
+
+const $=s=>document.querySelector(s),root=$("#root");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PKR=n=>"Rs "+Number(n||0).toLocaleString();
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let me=null;
+const NEWC=`<label>Client type</label><select id=ct><option>Existing client</option><option>New client</option></select><div id=nw hidden><label>New client name *</label><input id=nn><label>Phone</label><input id=np type=tel></div>`;
+const can=(m,w)=>{if(m==="users")return me.role==="admin";const p=PERM[me.role];return p==="*"||!!(p&&p[m]&&(!w||p[m]==="w"))};
+/* speed: data is kept in memory, tabs open instantly; stale data (>60s) refreshes quietly in the background */
+const CACHE={},CT={},CS=["patients","appointments","fees","ledger","staff","staffatt","progress"];
+const fetchC=async c=>{try{return (await getDocs(collection(db,c))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return []}};
+const load=c=>CACHE[c]??=(CT[c]=Date.now(),fetchC(c));
+const names=()=>me.role==="admin"?[...CS,"users"]:CS;
+const preload=()=>Promise.all(names().map(load));
+async function refresh(){let ch=false;await Promise.all(names().filter(c=>Date.now()-(CT[c]||0)>60000).map(async c=>{CT[c]=Date.now();const n=await fetchC(c),o=await CACHE[c];if(JSON.stringify(n)!==JSON.stringify(o)){CACHE[c]=Promise.resolve(n);ch=true}}));return ch}
+const nextR=async()=>"R-"+(Math.max(1000,...(await fetchC("fees")).map(x=>parseInt(String(x.receipt||"").replace(/\D/g,""))||0))+1);
+const val=(r,k)=>r[k+"_n"]??r[k]??"";
+const EYE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const PH=r=>r.phone?`<span data-ph>••••••••</span> <button class="s g" data-a=ey data-i=${r.id} aria-label="Show or hide number" title="Show / hide number">${EYE}</button>`:"";
+const late=r=>!!(r.due&&!r.sub&&r.due<today());
+const mon=v=>{const [y,m]=String(v).split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"short",year:"numeric"})};
+const fmt=(r,k)=>k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.reason||"").slice(0,40))}${String(r.reason||"").length>40?"…":""}</span>`:k==="month"&&r.month?esc(mon(r.month)):k==="due"&&late(r)?`<span class="pill Absent">Overdue</span> ${esc(r.due)}`:k==="due"&&!recd(r)?`<span class="pill Absent">Pending</span> ${esc(r.due)}`:k==="kind"?esc(kindName(r.kind)):k==="amount"||k==="salary"?PKR(r[k]):k==="status"?`<span class="pill ${esc(r[k])}">${esc(r[k])}</span>`:esc(val(r,k));
+
+function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
+
+/* ---------- login ---------- */
+function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center</h2>
+<label>Email</label><input id=em type=email autocomplete=username><label style="display:block;margin-top:10px">Password</label><input id=pw type=password autocomplete=current-password>
+<p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button></div>`;
+ const go=async()=>{try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password."}};
+ $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+
+onAuthStateChanged(auth,async u=>{
+ if(!u){me=null;for(const k in CACHE)delete CACHE[k];return loginView()}
+ const s=await getDoc(doc(db,"users",u.uid));
+ if(!s.exists()||!PERM[s.data().role]){await signOut(auth);return loginView("This account has no access. Ask the administrator.")}
+ me={uid:u.uid,...s.data()};shell();preload();go()});
+
+function shell(){root.innerHTML=`<div class=app><nav><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
+${NAV.filter(n=>can(n[0])).map(n=>`<a data-m=${n[0]}>${n[1]}</a>`).join("")}<a id=out>Sign out</a></nav><main id=main></main></div>`;
+ document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
+ $("#out").onclick=()=>signOut(auth)}
+addEventListener("hashchange",()=>me&&go());
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.basis!==undefined){BASIS=t.value;try{localStorage.setItem("hopeBasis",BASIS)}catch(x){}go()}});
+const goTile=t=>{if(!me||!t)return;if(t.dataset.go==="fees")FP=true;location.hash=t.dataset.go};
+document.addEventListener("click",e=>goTile(e.target.closest(".tile[data-go]")));
+document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.closest&&e.target.closest(".tile[data-go]"))});
+async function go(skip){
+ const m=location.hash.slice(1)||"dashboard";if(!can(m))return location.hash="dashboard";
+ document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m));
+ if(!names().every(c=>CACHE[c]))$("#main").innerHTML="Loading…";
+ await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
+
+/* ---------- dashboard ---------- */
+const mk=d=>(d||"").slice(0,7);const KS=["Active","Discharged","Child on leave"];const isExp=x=>["Other expenses","Expenses","Expense"].includes(x.kind);
+const kindName=v=>{const t=String(v||"").replace(/^Income from /i,"");return t?t[0].toUpperCase()+t.slice(1):""};
+const nk=v=>String(v||"").replace(/^Income from /i,"").toLowerCase();
+let BASIS=(()=>{try{return localStorage.getItem("hopeBasis")||"month"}catch(e){return"month"}})();
+const fm=x=>String((BASIS==="sub"?x.sub||x.date:BASIS==="date"?x.date:x.month||x.date)||"").slice(0,7);
+const basisSel=()=>`<label style="color:var(--mut);font-size:13px">Fees counted by <select data-basis aria-label="Count fees by" style="width:auto"><option value="month" ${BASIS==="month"?"selected":""}>Fee month</option><option value="date" ${BASIS==="date"?"selected":""}>Fee date</option><option value="sub" ${BASIS==="sub"?"selected":""}>Received date</option></select></label>`;
+const amt=x=>Number(String(x.amount??0).replace(/,/g,""))||0;
+const recd=x=>!(x.due&&!x.sub);
+const money=(fe,lg)=>[...fe.filter(recd).map(x=>({m:fm(x),d:x.sub||x.date||"",t:"i",src:"Fee",who:x.patient_n||"",what:[x.type,x.month?mon(x.month):"",x.receipt].filter(Boolean).join(" · "),amt:amt(x)})),...lg.map(x=>({m:mk(x.date),d:x.date||"",t:isExp(x)?"e":"i",src:isExp(x)?"Expense":(kindName(x.kind)||"Income"),who:x.patient_n||"",what:[x.category,x.desc].filter(Boolean).join(" · "),amt:amt(x)}))];
+async function dash(){
+ const [pt,ap,fe,lg,sa,st]=await Promise.all(["patients","appointments","fees","ledger","staffatt","staff"].map(load));
+ const mo=today().slice(0,7),E=money(fe,lg),S=(m,t)=>E.filter(e=>e.m===m&&e.t===t).reduce((a,e)=>a+e.amt,0),income=m=>S(m,"i"),exp=m=>S(m,"e");
+ const td=ap.filter(a=>a.date===today()),done=ap.filter(a=>a.status==="Attended"||a.status==="Absent"),att=done.length?Math.round(100*done.filter(a=>a.status==="Attended").length/done.length):0;
+ const ms=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")});
+ const mx=Math.max(1,...ms.map(m=>Math.max(income(m),exp(m))));
+ const fin=can("fees")||can("ledger");
+ const ym=o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},cur=ym(0),prev=ym(-1);
+ const sp=L=>{const P=L.filter(a=>a.status==="Present").length,Lt=L.filter(a=>a.status==="Late").length,Ab=L.filter(a=>a.status==="Absent").length,Lv=L.filter(a=>a.status==="Leave").length,T=P+Lt+Ab+Lv;return{P,Lt,Ab,Lv,T,p:T?Math.round(100*(P+Lt)/T):null}};
+ const staffTile=()=>{const d=sp(sa.filter(a=>a.date===today())),mo2=sp(sa.filter(a=>mk(a.date)===cur)),N=(st||[]).filter(x=>x.status!=="Left").length;
+  return `<div class=tile data-go=staffatt tabindex=0 role=link><b>${d.p===null?"–":d.p+"%"}</b><span>Staff attendance · today<br>${d.T?`${d.P} present, ${d.Lt} late, ${d.Ab} absent, ${d.Lv} leave`:"Not marked yet today"}${N&&d.T?` (${d.T} of ${N} staff marked)`:""}<br>${mon(cur)}: ${mo2.p===null?"–":mo2.p+"%"}</span></div>`};
+ const finTiles=m=>`<div class="tile p"><b>${PKR(income(m))}</b><span>Income · ${mon(m)}</span></div><div class="tile n"><b>${PKR(exp(m))}</b><span>Expenses · ${mon(m)}</span></div><div class=tile><b>${PKR(income(m)-exp(m))}</b><span>Net · ${mon(m)}</span></div>`;
+ $("#main").innerHTML=`<div class=bar><h2>Dashboard</h2></div><div class=tiles>
+ <div class=tile><b>${pt.filter(p=>p.status==="Active").length}</b><span>Active clients</span></div>
+ <div class=tile><b>${pt.filter(p=>p.status==="Discharged").length}</b><span>Discharged clients</span></div>
+ <div class=tile><b>${pt.filter(p=>p.status==="Child on leave").length}</b><span>Child on leave</span></div>
+ ${pt.some(p=>!KS.includes(p.status))?`<div class="tile n"><b>${pt.filter(p=>!KS.includes(p.status)).length}</b><span>Status not set</span></div>`:""}
+ ${can("appointments")?`<div class=tile data-go=appointments tabindex=0 role=link><b>${td.length}</b><span>Appointments today</span></div>`:""}
+ ${can("staffatt")?staffTile():""}
+ ${can("fees")?`<div class="tile n" data-go=fees tabindex=0 role=link><b>${fe.filter(late).length}</b><span>Overdue fees · ${PKR(fe.filter(late).reduce((a,x)=>a+amt(x),0))}</span></div>`:""}
+ ${fin?finTiles(cur):""}</div>
+ ${fin?`<p style="color:var(--mut);font-size:13px">Tiles show ${mon(cur)} only. Fees counted by: <b>${{month:"fee month",date:"fee date",sub:"received date"}[BASIS]}</b> (change in Reports). Pending fees are not counted as income. The chart shows the last 6 months; full detail is in Reports.</p>`:""}
+ ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}`}
+
+/* ---------- generic module ---------- */
+async function crud(m,host=$("#main")){
+ let cf=M[m];const col=cf.col||m,w=can(cf.perm||m,true),refs={};if(m==="patients"&&can("fees"))cf={...cf,cols:[...cf.cols,"dueNext","lastSub"]};
+ for(const f of cf.f)if(f[2]==="ref")refs[f[4]]=await load(f[4]);
+ let rows=[...(await load(col))].filter(cf.flt||(()=>true)).sort((a,b)=>String(b.date||b.createdAt).localeCompare(String(a.date||a.createdAt)));
+ const lbl=k=>({receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
+ const X={};if(m==="patients"&&can("fees"))for(const x of await load("fees")){const o=X[x.patient]??={};if(x.due&&!x.sub&&(!o.dueNext||x.due<o.dueNext))o.dueNext=x.due;if(x.sub&&(!o.lastSub||x.sub>o.lastSub))o.lastSub=x.sub}
+ const DUP={};let DN=0,DA=0;if(m==="fees"){const c={},K=r=>[r.patient,r.date,r.type,r.amount,r.month].join("|"),seen={};rows.forEach(r=>c[K(r)]=(c[K(r)]||0)+1);rows.forEach(r=>{const k=K(r);if(c[k]>1){DUP[r.id]=1;if(seen[k]){DN++;DA+=amt(r)}seen[k]=1}})}
+ const grp=(L,H)=>{const G={};L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
+  return Object.keys(G).sort().reverse().map(k=>{const I=G[k],rs=I.map(i=>L[i]),tot=rs.reduce((a,r)=>a+amt(r),0),pn=rs.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0),n=cf.cols.length+1,nm=k==="No month"?k:esc(mon(k));
+   return `<tr class=mh><td colspan=${n}>${nm} · ${rs.length} ${m==="fees"?"fees":"records"}</td></tr>`+I.map(i=>H[i]).join("")+`<tr class=ms><td colspan=${n}>Total ${nm}: <b>${PKR(tot)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(tot-pn)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(pn)}</b></span>`:""}</td></tr>`}).join("")};
+ const draw=q=>{const sf=m==="patients"?PS:"",L=rows.filter(r=>(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+  if($("#tot")&&(m==="fees"||cf.col==="ledger")){$("#tot").innerHTML=DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:""}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
+  const H=L.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${i+1}</td>`:""}${cf.cols.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id}>Edit</button> <button class="s d" data-a=dl data-i=${r.id}>Delete</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(L,H):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`};
+ host.innerHTML=`<div class=bar><h2>${cf.t}</h2><input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${m==="fees"?basisSel():""}${w?`<button id=add>Add</button>`:""}</div>${m==="patients"?`<div class=bar id=pts></div>`:""}
+ <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${cf.cols.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
+ const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
+  if(cn("Not set"))T.push(["Not set","Status not set"]);else if(PS==="Not set")PS="Active";
+  P.innerHTML=T.map(([z,l])=>`<button class="${PS===z?"":"g"}" data-s="${z}">${l} (${cn(z)})</button>`).join("")+`<span style="margin-left:auto;font-weight:700">Total clients: ${rows.length}</span>`};
+ tabs();draw("");$("#q").oninput=e=>draw(e.target.value);
+ if($("#fp"))$("#fp").onclick=()=>{FP=!FP;$("#fp").className=FP?"d":"g";draw($("#q").value)};
+ if($("#pts"))$("#pts").onclick=e=>{const b=e.target.closest("button");if(b){PS=b.dataset.s;tabs();draw($("#q").value)}};
+ const edit=rec=>{const d=document.createElement("dialog");
+  d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}${cf.f.map(([k,l,t,rq,o])=>`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${rec?.[k]===x||rec?.[k]&&nk(rec[k])===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):""))}">`)).join("")}
+  <p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Save</button></div>`;
+  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  const st=d.querySelector("#f_status");if(m==="patients"&&st){const sh=()=>{const on=!!st.value&&st.value!=="Active";d.querySelector("#l_reason").hidden=!on;d.querySelector("#f_reason").hidden=!on};st.onchange=sh;sh()}
+  const ct=d.querySelector("#ct");if(ct)ct.onchange=()=>{const n=ct.value==="New client";d.querySelector("#nw").hidden=!n;d.querySelector("#l_patient").hidden=n;d.querySelector("#f_patient").hidden=n};
+  d.querySelector("#sv").onclick=async()=>{const o={},E=d.querySelector("#er"),isNew=!rec&&d.querySelector("#ct")?.value==="New client";
+   if(isNew&&!d.querySelector("#nn").value.trim())return E.textContent="New client name is required.";
+   for(const [k,l,t,rq,x] of cf.f){let v=d.querySelector("#f_"+k).value.trim();if(rq&&!v&&!(isNew&&k==="patient"))return E.textContent=`${l} is required.`;
+    if(m==="patients"&&k==="reason"){const sv=d.querySelector("#f_status").value;if(sv&&sv!=="Active"&&!v&&!(rec&&rec.status===sv))return E.textContent="Please type the reason / comments."}
+    if(k==="score"&&v&&(v<1||v>100))return E.textContent="Score must be between 1 and 100.";
+    if(m==="fees"&&!rec&&k==="month"&&!v&&d.querySelector("#f_type").value==="Monthly fee")return E.textContent="Please select the month this fee is for.";
+    o[k]=t==="number"&&v!==""?Number(v):v;if(m==="patients"&&k==="reason"&&d.querySelector("#f_status").value==="Active")o[k]="";if(t==="ref")o[k+"_n"]=(refs[x].find(r=>r.id===v)||{}).name||""}
+   Object.assign(o,cf.fixed||{});if(rec)Object.assign(o,{updatedBy:me.uid});else{Object.assign(o,{createdAt:new Date().toISOString(),createdBy:me.uid});if(m==="fees")o.receipt=await nextR()}
+   const sv=d.querySelector("#sv");sv.disabled=true;sv.textContent="Saving…";
+   try{if(isNew){const n=d.querySelector("#nn").value.trim(),r=await addDoc(collection(db,"patients"),{name:n,phone:d.querySelector("#np").value.trim(),status:"Active",createdAt:new Date().toISOString(),createdBy:me.uid});o.patient=r.id;o.patient_n=n;delete CACHE.patients}
+    rec?await setDoc(doc(db,col,rec.id),{...rec,...o}):await addDoc(collection(db,col),o);delete CACHE[col];d.remove();go()}catch(e){sv.disabled=false;sv.textContent="Save";E.textContent="Could not save. You may not have permission."}}};
+ if(w)$("#add").onclick=()=>edit();
+ $("#tb").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const r=rows.find(x=>x.id===b.dataset.i),a=b.dataset.a;
+  if(a==="ey"){const sp=b.parentElement.querySelector("span[data-ph]"),on=sp.dataset.on==="1";sp.dataset.on=on?"0":"1";sp.textContent=on?"••••••••":r.phone;return}
+  if(a==="ed")edit(r);
+  if(a==="dl"&&confirm("Delete this record permanently?")){await deleteDoc(doc(db,col,r.id));delete CACHE[col];go()}
+  if(a==="rc")printDoc("Receipt / Invoice "+r.receipt,`<table><tr><td>Receipt no.</td><td>${esc(r.receipt)}</td></tr><tr><td>Date</td><td>${esc(r.date)}</td></tr><tr><td>Due date</td><td>${esc(r.due)}</td></tr><tr><td>Submission date</td><td>${esc(r.sub)}</td></tr><tr><td>Fee for month</td><td>${esc(r.month?mon(r.month):"")}</td></tr><tr><td>Client</td><td>${esc(r.patient_n)}</td></tr><tr><td>For</td><td>${esc(r.type)} ${esc(r.note)}</td></tr><tr><td>Paid by</td><td>${esc(r.method)}</td></tr><tr><td><b>Amount received</b></td><td><b>${PKR(r.amount)}</b></td></tr></table><p style="margin-top:50px">Signature: ____________</p>`);
+  if(a==="hs"){const F=(await load("fees")).filter(x=>x.patient===r.id).sort((a,b)=>String(b.month||String(b.date).slice(0,7)).localeCompare(String(a.month||String(a.date).slice(0,7))));
+   const st=x=>x.sub?"Paid":late(x)?"Overdue":x.due?"Pending":"Recorded",sum=L=>L.reduce((a,x)=>a+Number(x.amount||0),0),d=document.createElement("dialog");d.style.width="min(780px,96vw)";
+   const tbl=`<div class=wrap><table><thead><tr><th>Month</th><th>Fee type</th><th>Amount</th><th>Due date</th><th>Submission date</th><th>Status</th></tr></thead><tbody>${F.map(x=>`<tr><td>${esc(mon(x.month||String(x.date).slice(0,7)))}</td><td>${esc(x.type)}</td><td>${PKR(x.amount)}</td><td>${esc(x.due)}</td><td>${esc(x.sub)}</td><td>${st(x)}</td></tr>`).join("")||"<tr><td colspan=6>No fee records yet.</td></tr>"}</tbody></table></div>`;
+   d.innerHTML=`<h3 style="margin-top:0">Fee history: ${esc(r.name)}</h3>${tbl}<p><b>Total recorded: ${PKR(sum(F))}</b> &nbsp; Overdue: ${PKR(sum(F.filter(late)))}</p><div class=row><button class=g id=pr2>Print</button><button id=c>Close</button></div>`;
+   document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),tbl)}
+  if(a==="pr"){const L=rows.filter(x=>x.patient===r.patient).sort((a,b)=>a.date.localeCompare(b.date));
+   printDoc("Progress report: "+esc(r.patient_n),`<table><tr><th>Date</th><th>Goal</th><th>Activities</th><th>Score</th><th>Notes</th></tr>${L.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.goal)}</td><td>${esc(x.activity)}</td><td>${esc(x.score)}/100</td><td>${esc(x.notes)}</td></tr>`).join("")}</table>`)}}}
+
+/* ---------- accounts ---------- */
+let ACC="assess",PS="Active",FP=false;
+async function acct(){
+ $("#main").innerHTML=`<div class=bar><h2>Accounts</h2><button id=ta class="${ACC==="assess"?"":"g"}">Income</button><button id=te class="${ACC==="expense"?"":"g"}">Expense</button></div><div id=sub></div>`;
+ $("#ta").onclick=()=>{ACC="assess";acct()};$("#te").onclick=()=>{ACC="expense";acct()};
+ await crud(ACC,$("#sub"))}
+
+/* ---------- reports ---------- */
+async function reports(){
+ const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
+ E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
+ const ms=Object.keys(T).sort().reverse(),tot=k=>ms.reduce((a,m)=>a+T[m][k],0),pend=fe.filter(x=>!recd(x)),pa=pend.reduce((a,x)=>a+amt(x),0);
+ $("#main").innerHTML=`<div class=bar><h2>Monthly financial report</h2>${basisSel()}<button class=g id=pr>Print</button><button id=dw>Download</button></div>
+ <div class=wrap><table><thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th><th>Details</th></tr></thead><tbody id=rb>${ms.map(m=>`<tr><td>${esc(m)}</td><td>${PKR(T[m].i)}</td><td>${PKR(T[m].e)}</td><td><b>${PKR(T[m].i-T[m].e)}</b></td><td><button class="s g" data-m="${esc(m)}" aria-label="Show details for ${esc(m)}">${EYE}</button></td></tr>`).join("")||"<tr><td colspan=5>No financial records yet.</td></tr>"}</tbody></table></div>
+ <p style="color:var(--mut)">Fees are counted by the setting chosen above (fee month, fee date or received date). Only received fees count as income; fees with a due date but no submission date are pending and are not counted.${pend.length?` Pending now: <b>${pend.length}</b> fees, ${PKR(pa)}.`:""}</p>`;
+ $("#rb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),nx=tr.nextElementSibling;
+  if(nx&&nx.classList.contains("det")){nx.remove();return}
+  const m=b.dataset.m,L=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=L.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=L.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
+  tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=5><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
+ const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ $("#pr").onclick=()=>printDoc("Monthly financial report",$(".wrap").innerHTML);
+ $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);
+  d.innerHTML=`<h3 style="margin-top:0">Download report (opens in Excel)</h3><label>Which month?</label><select id=dm><option value="*">All months</option>${ms.map(m=>`<option value="${esc(m)}">${esc(nm(m))}</option>`).join("")}</select><p style="color:var(--mut);font-size:13px">The file has every income and expense record of the month, with that month's total income, total expenses and net at the end.</p><div class=row><button class=g id=c>Cancel</button><button id=go>Download</button></div>`;
+  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  d.querySelector("#go").onclick=()=>{const v=d.querySelector("#dm").value,out=[["Month","Date","Type","Source","Client","Details","Amount"].map(q).join(",")];
+   (v==="*"?ms:[v]).forEach(m=>{const R=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=R.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=R.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
+    R.forEach(x=>out.push([nm(m),x.d,x.t==="i"?"Income":"Expense",x.src,x.who,x.what,x.amt].map(q).join(",")));
+    [["Total income",I],["Total expenses",X],["Net",I-X]].forEach(([l,n])=>out.push(["","","","","",l+" "+nm(m),n].map(q).join(",")));out.push("")});
+   dl("hope-report-"+(v==="*"?"all-months":v)+".csv","text/csv","\ufeff"+out.join("\n"));d.remove()}}}
+function dl(name,type,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+
+/* ---------- users & backup ---------- */
+async function users(){
+ const U=await load("users");
+ $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2><button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button></div>
+ <div class=wrap><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"}</td></tr>`).join("")}</tbody></table></div>
+ <p style="color:var(--mut)">Daily automatic cloud backups are configured on Google Cloud (see README). This button saves an extra copy to your computer.</p>`;
+ $("#bk").onclick=async()=>{const all={};for(const c of ["users","patients","appointments","fees","ledger","staff","progress"])all[c]=await fetchC(c);dl(`hope-backup-${today()}.json`,"application/json",JSON.stringify(all,null,1))};
+ $("tbody").onclick=async e=>{const b=e.target.closest("button");if(b&&confirm("Remove this user's access?")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
+ $("#add").onclick=()=>{const d=document.createElement("dialog");
+  d.innerHTML=`<h3 style="margin-top:0">Add user</h3><label>Name</label><input id=n><label>Email</label><input id=e type=email><label>Temporary password (min 6)</label><input id=p><label>Role</label><select id=r>${Object.keys(PERM).map(r=>`<option>${r}</option>`)}</select><p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Create user</button></div>`;
+  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  d.querySelector("#sv").onclick=async()=>{try{const a2=getAuth(initializeApp(cfg,"s"+Date.now())),cr=await createUserWithEmailAndPassword(a2,d.querySelector("#e").value.trim(),d.querySelector("#p").value);
+   await setDoc(doc(db,"users",cr.user.uid),{name:d.querySelector("#n").value,email:d.querySelector("#e").value.trim(),role:d.querySelector("#r").value,createdAt:new Date().toISOString()});await signOut(a2);delete CACHE.users;d.remove();go()}catch(x){d.querySelector("#er").textContent="Could not create user: check email and password."}}}}
+</script></body>
+</html>
