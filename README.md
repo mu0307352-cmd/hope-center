@@ -1,4 +1,27 @@
-# Hope Speech-Hearing Center ERP — Live karne ke steps (Google Firebase)
+# Hope Speech-Hearing Center ERP
+
+## About
+Hope ERP clinic management system hai **Hope Speech-Hearing & Autism Care Center, Sargodha** ke liye.
+
+**Live site:** https://hope-speech-hearing-center.web.app
+
+Is mein ye modules hain:
+- Clients (patients) aur unka status (Active / Discharged / Child on leave)
+- Appointments aur attendance
+- Fees, invoices aur receipts (overdue / pending tracking)
+- Income & expenses (accounts) aur monthly financial reports (CSV download)
+- Staff & interns aur unki daily attendance
+- Client progress reports (print bhi hoti hain)
+- Users, roles aur full backup (JSON)
+
+**Tech:** single-page app (`public/index.html`, koi build step nahi) + Google Firebase
+(Hosting, Authentication, Firestore). Login ke baghair koi data nazar nahi aata.
+
+> Ye repository **private** hai. Passwords ya credentials kabhi yahan commit na karein.
+
+---
+
+# Live karne ke steps (Google Firebase)
 
 Ye system Google ke Firebase par chalta hai: Hosting (website), Authentication (login),
 Firestore (database). Mobile aur computer dono par browser mein khulta hai.
