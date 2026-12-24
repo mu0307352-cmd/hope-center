@@ -1,76 +1,53 @@
-# Hope Speech-Hearing Center ERP
+# Hope Speech-Hearing Center ERP — Steps to go live (Google Firebase)
 
-## About
-Hope ERP clinic management system hai **Hope Speech-Hearing & Autism Care Center, Sargodha** ke liye.
+This system runs on Google Firebase: Hosting (website), Authentication (login),
+Firestore (database). It opens in a browser on both mobile and computer.
 
-**Live site:** https://hope-speech-hearing-center.web.app
+## 1. Create the project
+1. Go to https://console.firebase.google.com, click "Add project" > name: hope-erp
+2. Project Settings > "Add app" > Web (</>) > copy the config.
+3. Open `public/index.html` and paste your config into `const cfg={...}`.
 
-Is mein ye modules hain:
-- Clients (patients) aur unka status (Active / Discharged / Child on leave)
-- Appointments aur attendance
-- Fees, invoices aur receipts (overdue / pending tracking)
-- Income & expenses (accounts) aur monthly financial reports (CSV download)
-- Staff & interns aur unki daily attendance
-- Client progress reports (print bhi hoti hain)
-- Users, roles aur full backup (JSON)
+## 2. Turn on the services
+- Build > Authentication > Get started > enable **Email/Password**.
+- Build > Firestore Database > Create database > location: **asia-south1 (Mumbai)** (closest to Pakistan) > Production mode.
+- Select the **Blaze** billing plan (pay-as-you-go): it is required for scheduled backups.
+  For a small clinic the free quota is usually enough, but do check Google's current pricing page.
 
-**Tech:** single-page app (`public/index.html`, koi build step nahi) + Google Firebase
-(Hosting, Authentication, Firestore). Login ke baghair koi data nazar nahi aata.
-
-> Ye repository **private** hai. Passwords ya credentials kabhi yahan commit na karein.
-
----
-
-# Live karne ke steps (Google Firebase)
-
-Ye system Google ke Firebase par chalta hai: Hosting (website), Authentication (login),
-Firestore (database). Mobile aur computer dono par browser mein khulta hai.
-
-## 1. Project banayen
-1. https://console.firebase.google.com par jayen, "Add project" > naam: hope-erp
-2. Project Settings > "Add app" > Web (</>) > config copy karein.
-3. `public/index.html` kholen, `const cfg={...}` mein apna config paste karein.
-
-## 2. Services on karein
-- Build > Authentication > Get started > **Email/Password** enable.
-- Build > Firestore Database > Create database > location: **asia-south1 (Mumbai)** (Pakistan ke qareeb) > Production mode.
-- Billing plan **Blaze** (pay-as-you-go) select karein: scheduled backups ke liye zaroori hai.
-  Choti clinic ke liye free quota aam tor par kaafi hota hai, lekin Google ka current pricing page zaroor check karein.
-
-## 3. Pehla admin banayen
+## 3. Create the first admin
 1. Authentication > Users > Add user (email + password).
-2. Us user ka **UID** copy karein.
-3. Firestore > Start collection `users` > Document ID = wo UID > fields:
+2. Copy that user's **UID**.
+3. Firestore > Start collection `users` > Document ID = that UID > fields:
    `name` (string) = "Admin", `email` (string), `role` (string) = `admin`
-4. Baqi staff ko app ke andar "Users & backup" se add karein (roles: admin, reception, accounts, therapist, intern).
+4. Add the rest of the staff from inside the app, under "Users & backup" (roles: admin, reception, accounts, therapist, intern).
 
-## 4. Deploy (live)
+## 4. Deploy (go live)
 ```
 npm install -g firebase-tools
 firebase login
-firebase use --add        # apna project select karein
+firebase use --add        # select your project
 firebase deploy
 ```
-Aap ko link milega: https://PROJECT-ID.web.app  (apna domain bhi baad mein jor sakte hain).
+You will get a link: https://PROJECT-ID.web.app  (you can connect your own domain later).
 
-## 5. Automatic backups (zaroori)
-Google Cloud Shell (console.cloud.google.com) mein:
+## 5. Automatic backups (important)
+In Google Cloud Shell (console.cloud.google.com):
 ```
 gcloud config set project PROJECT-ID
 gcloud firestore backups schedules create --database='(default)' --recurrence=daily --retention=14w
 gcloud firestore databases update --database='(default)' --enable-pitr
 ```
-- Daily backup 14 hafte tak mehfooz rahega.
-- PITR se pichle 7 din ke kisi bhi lamhe par data restore ho sakta hai.
-- App mein "Download full backup (JSON)" button se apne computer par bhi copy rakh sakte hain (mahine mein ek baar).
+- Daily backups are kept for 14 weeks.
+- With PITR you can restore the data to any moment in the last 7 days.
+- You can also keep a copy on your own computer with the "Download full backup (JSON)" button in the app (once a month).
 
 ## Roles
 | Role | Access |
 |---|---|
-| admin | sab kuch, users, backup |
+| admin | everything, users, backup |
 | reception | patients, appointments, fees/receipts |
 | accounts | fees, income/expenses, reports |
 | therapist | patients (view), appointments, progress |
-| intern | patients/appointments (view), progress reports likhna |
+| intern | patients/appointments (view), write progress reports |
 
-Permissions server (firestore.rules) par bhi lagi hain, sirf screen par nahi.
+Permissions are also enforced on the server (firestore.rules), not just on screen.
