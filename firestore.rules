@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function ok(roles) {
+      return request.auth != null
+        && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && me().role in roles;
+    }
+    match /users/{u} {
+      allow read: if request.auth != null && (request.auth.uid == u || ok(['admin']));
+      allow write: if ok(['admin']);
+    }
+    match /patients/{i} {
+      allow read: if ok(['admin','reception','accounts','therapist','intern']);
+      allow write: if ok(['admin','reception']);
+    }
+    match /appointments/{i} {
+      allow read: if ok(['admin','reception','therapist','intern']);
+      allow write: if ok(['admin','reception','therapist']);
+    }
+    match /fees/{i} {
+      allow read, write: if ok(['admin','reception','accounts']);
+    }
+    match /ledger/{i} {
+      allow read, write: if ok(['admin','accounts']);
+    }
+    match /staff/{i} {
+      allow read: if ok(['admin','reception']);
+      allow write: if ok(['admin']);
+    }
+    match /staffatt/{i} {
+      allow read, write: if ok(['admin','reception']);
+    }
+    match /progress/{i} {
+      allow read: if ok(['admin','reception','therapist','intern']);
+      allow write: if ok(['admin','therapist','intern']);
+    }
+  }
+}
