@@ -148,8 +148,8 @@ The dashboard attendance percentage is calculated from these rows (line 139).
 | Fix | A pop-up asks **which month** (or all) and **which order** (oldest first or newest first). The printout is a numbered table (`#`, date, type, source, client, details, amount) with the month totals (income, expenses, net). Numbers restart at 1 for each month. Charset added |
 | Code | `monthName`, `monthReportHtml`, `askPrintOptions`, the `#pr` button in `reports()`, and `printDoc` |
 | Branch | `diagnosis/print-issue` (made from `main`) |
-| Tested | 29 Dec 2026 on a test copy with a fake database: one month, all months, both orders, cancel, no buttons in the print. Still needs the owner's own test |
-| Status | Fixed on the branch, not deployed. Date resolved: not yet (set it after the owner's test and the deploy) |
+| Tested | 29 Dec 2026 on a test copy with a fake database: one month, all months, both orders, cancel, no buttons in the print. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Print from the data, never from the screen's HTML. Test print-preview for every new printout |
 
 Still weak in printing (not fixed): print starts after a fixed 700 ms so the logo may not be loaded yet;
@@ -169,8 +169,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A line at the top of the print: "Fees counted by: fee month" (or fee date, or received date) |
 | Code | `topNotesHtml`, the `#pr` button in `reports()` |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-003: Print has no printed date
@@ -186,8 +186,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | "Printed on <date and time>" at the top of the print |
 | Code | `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-004: The Date column is confusing for fees
@@ -203,8 +203,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | Column renamed "Received / paid on", and a one-line explanation at the top of the print |
 | Code | `monthReportHtml`, `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-005: No grand total when all months are printed
@@ -220,8 +220,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A "Grand total" (income, expenses, net) at the end when more than one month is printed |
 | Code | `grandTotalHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-006: Months run on without a page break
@@ -237,8 +237,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | Each month is wrapped in its own block, and every month after the first starts on a new page |
 | Code | `monthReportHtml`, `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-007: Pending fees are not mentioned in the print
@@ -254,8 +254,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A line at the end: how many fees are pending and the amount, marked as not counted as income |
 | Code | `pendingHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-008: Duplicate fees can inflate the totals without a warning in print
@@ -271,8 +271,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A red warning at the top of the print when possible duplicate fees exist (same rule as the Fees screen) |
 | Code | `duplicateFees`, `duplicateWarningHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-009: Pending line in the print showed all months
@@ -288,8 +288,8 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | Pending fees are filtered by their **fee month** to the months being printed. Fee month is used, whatever the "Fees counted by" setting is, because a pending fee has no received date |
 | Code | `pendingMonth`, `pendingHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | 29 Dec 2026 on a test copy with a fake database: 2 pending in Nov and 1 in Dec. Nov print shows 2 fees (Rs 3,000), Dec print shows 1 fee (Rs 3,000), all months shows 3 fees (Rs 6,000). Still needs the owner's own test |
-| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Tested | 29 Dec 2026 on a test copy with a fake database: 2 pending in Nov and 1 in Dec. Nov print shows 2 fees (Rs 3,000), Dec print shows 1 fee (Rs 3,000), all months shows 3 fees (Rs 6,000). Owner tested it in Chrome on 29 Dec 2026: all fine |
+| Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Every number on a printout must follow the months chosen in the pop-up |
 
 ## Later: a reusable "Are you sure?" pop-up for delete
