@@ -289,13 +289,21 @@ function shortColumnName(moduleName, key) {
   return "";
 }
 
-// ---------- Fees list: pages ----------
-// Sort the same way the list shows them (newest fee month first, then newest date),
+// ---------- Lists: pages (every list uses these) ----------
+// The month a row is listed under in the grouped lists (Fees, Income, Expense).
+function monthKeyFor(moduleName, row) {
+  if (moduleName === "fees") {
+    return feeMonthKey(row);
+  }
+  return mk(row.date) || "No month";
+}
+
+// Sort the same way a grouped list shows its rows (newest month first, then newest date),
 // so page 1 holds the top of the list and page 2 continues exactly after it.
-function sortForPages(rows) {
+function sortForPages(moduleName, rows) {
   const sorted = [...rows];
   sorted.sort((a, b) => {
-    const monthOrder = feeMonthKey(b).localeCompare(feeMonthKey(a));
+    const monthOrder = monthKeyFor(moduleName, b).localeCompare(monthKeyFor(moduleName, a));
     if (monthOrder !== 0) {
       return monthOrder;
     }
@@ -309,21 +317,28 @@ function pageCount(total) {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
 
-// The rows of the current page. Only the Fees list is paged.
-function rowsOfThisPage(moduleName, rows) {
-  if (moduleName !== "fees") {
-    return rows;
-  }
+// The rows of the current page. Grouped lists are sorted by month first.
+// Other lists are already in the right order (newest first).
+function rowsOfThisPage(moduleName, rows, grouped) {
   PAGE = Math.min(PAGE, pageCount(rows.length));
   const start = (PAGE - 1) * PAGE_SIZE;
-  return sortForPages(rows).slice(start, start + PAGE_SIZE);
+  let ordered = rows;
+  if (grouped) {
+    ordered = sortForPages(moduleName, rows);
+  }
+  return ordered.slice(start, start + PAGE_SIZE);
+}
+
+// How many rows came before this page (so row numbers keep counting on page 2, 3, ...).
+function pageOffset() {
+  return (PAGE - 1) * PAGE_SIZE;
 }
 
 // Month totals over ALL filtered rows, not only the rows of this page.
-function monthSums(rows) {
+function monthSums(rows, moduleName) {
   const sums = {};
   for (const row of rows) {
-    const key = feeMonthKey(row);
+    const key = monthKeyFor(moduleName, row);
     if (!sums[key]) {
       sums[key] = { total: 0, pending: 0, count: 0 };
     }
@@ -337,8 +352,12 @@ function monthSums(rows) {
 }
 
 // "Previous | Page 2 of 4 | Next" under the table. Empty when one page is enough.
-function pagerHtml(total) {
+function pagerHtml(total, moduleName) {
   const pages = pageCount(total);
+  let word = "records";
+  if (moduleName === "fees") {
+    word = "fees";
+  }
   if (pages === 1) {
     return "";
   }
@@ -351,15 +370,12 @@ function pagerHtml(total) {
     nextOff = " disabled";
   }
   return `<button class=g data-p=${PAGE - 1}${previousOff}>Previous</button>
-    <span>Page ${PAGE} of ${pages} &nbsp;·&nbsp; ${total} fees</span>
+    <span>Page ${PAGE} of ${pages} &nbsp;·&nbsp; ${total} ${word}</span>
     <button class=g data-p=${PAGE + 1}${nextOff}>Next</button>`;
 }
 
-// The empty box the pager goes into. Only the Fees list has one.
-function pagerSlotHtml(moduleName) {
-  if (moduleName !== "fees") {
-    return "";
-  }
+// The empty box the pager goes into.
+function pagerSlotHtml() {
   return `<div id=pg class=pager></div>`;
 }
 
@@ -415,14 +431,14 @@ async function crud(m,host=$("#main")){
  const lbl=k=>shortColumnName(m,k)||({receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
  const X={};if(m==="patients"&&can("fees"))for(const x of await load("fees")){const o=X[x.patient]??={};if(x.due&&!x.sub&&(!o.dueNext||x.due<o.dueNext))o.dueNext=x.due;if(x.sub&&(!o.lastSub||x.sub>o.lastSub))o.lastSub=x.sub}
  const DUP={};let DN=0,DA=0;if(m==="fees"){const c={},K=r=>[r.patient,r.date,r.type,r.amount,r.month].join("|"),seen={};rows.forEach(r=>c[K(r)]=(c[K(r)]||0)+1);rows.forEach(r=>{const k=K(r);if(c[k]>1){DUP[r.id]=1;if(seen[k]){DN++;DA+=amt(r)}seen[k]=1}})}
- const grp=(L,H,ALL)=>{const G={},SUMS=monthSums(ALL);L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
+ const grp=(L,H,ALL)=>{const G={},SUMS=monthSums(ALL,m);L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
   return Object.keys(G).sort().reverse().map(k=>{const I=G[k],rs=I.map(i=>L[i]),tot=SUMS[k].total,pn=SUMS[k].pending,n=cf.cols.length+1,nm=k==="No month"?k:esc(mon(k));
    return `<tr class=mh><td colspan=${n}>${nm} · ${SUMS[k].count} ${m==="fees"?"fees":"records"}</td></tr>`+I.map(i=>H[i]).join("")+`<tr class=ms><td colspan=${n}>Total ${nm}: <b>${PKR(tot)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(tot-pn)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(pn)}</b></span>`:""}</td></tr>`}).join("")};
  const draw=(q,keepPage)=>{if(!keepPage)PAGE=1;const sf=m==="patients"?PS:"",L=rows.filter(r=>passesMonthFilter(m,r)&&(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
   if($("#tot")&&(m==="fees"||cf.col==="ledger")){$("#tot").innerHTML=DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:""}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
-  const SHOWN=rowsOfThisPage(m,L),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${i+1}</td>`:""}${cf.cols.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id}>Edit</button> <button class="s d" data-a=dl data-i=${r.id}>Delete</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length)};
+  const SHOWN=rowsOfThisPage(m,L,m==="fees"||cf.col==="ledger"),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${pageOffset()+i+1}</td>`:""}${cf.cols.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id}>Edit</button> <button class="s d" data-a=dl data-i=${r.id}>Delete</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length,m)};
  host.innerHTML=`<div class=bar><h2>${cf.t}</h2><input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${m==="fees"?basisSel():""}${w?`<button id=add>Add</button>`:""}</div>${m==="patients"?`<div class=bar id=pts></div>`:""}
- <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${cf.cols.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${pagerSlotHtml(m)}${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
+ <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${cf.cols.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${pagerSlotHtml()}${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
  const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
   if(cn("Not set"))T.push(["Not set","Status not set"]);else if(PS==="Not set")PS="Active";
   P.innerHTML=T.map(([z,l])=>`<button class="${PS===z?"":"g"}" data-s="${z}">${l} (${cn(z)})</button>`).join("")+`<span style="margin-left:auto;font-weight:700">Total clients: ${rows.length}</span>`};
