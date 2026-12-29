@@ -110,11 +110,11 @@ onAuthStateChanged(auth,async u=>{
 
 function shell(){root.innerHTML=`<div class=app><nav><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
 ${NAV.filter(n=>can(n[0])).map(n=>`<a data-m=${n[0]}>${n[1]}</a>`).join("")}<a id=out>Sign out</a></nav><main id=main></main></div>`;
- document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
+ document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;FM="";if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
  $("#out").onclick=()=>signOut(auth)}
 addEventListener("hashchange",()=>me&&go());
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.basis!==undefined){BASIS=t.value;try{localStorage.setItem("hopeBasis",BASIS)}catch(x){}go()}});
-const goTile=t=>{if(!me||!t)return;if(t.dataset.go==="fees")FP=true;location.hash=t.dataset.go};
+const goTile=t=>{if(!me||!t)return;FM="";if(t.dataset.go==="fees")FP=true;location.hash=t.dataset.go};
 document.addEventListener("click",e=>goTile(e.target.closest(".tile[data-go]")));
 document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.closest&&e.target.closest(".tile[data-go]"))});
 async function go(skip){
@@ -158,6 +158,51 @@ async function dash(){
  ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}`}
 
 /* ---------- generic module ---------- */
+// ---------- Fees list: filters ----------
+// The month a fee is listed under. It follows the "Fees counted by" setting.
+function feeMonthKey(fee) {
+  return fm(fee) || "No month";
+}
+
+// True when the row passes the month filter. Only the Fees list has this filter.
+function passesMonthFilter(moduleName, row) {
+  if (moduleName !== "fees" || FM === "") {
+    return true;
+  }
+  return feeMonthKey(row) === FM;
+}
+
+// The month filter box: "All months" and every month that has a fee. Empty for other lists.
+function monthFilterHtml(moduleName, rows) {
+  if (moduleName !== "fees") {
+    return "";
+  }
+  const months = [];
+  for (const row of rows) {
+    const month = feeMonthKey(row);
+    if (!months.includes(month)) {
+      months.push(month);
+    }
+  }
+  months.sort().reverse();
+  if (FM !== "" && !months.includes(FM)) {
+    FM = ""; // the chosen month is gone (for example the setting changed)
+  }
+  let options = `<option value="">All months</option>`;
+  for (const month of months) {
+    let label = month;
+    if (month !== "No month") {
+      label = mon(month);
+    }
+    let selected = "";
+    if (month === FM) {
+      selected = " selected";
+    }
+    options = options + `<option value="${esc(month)}"${selected}>${esc(label)}</option>`;
+  }
+  return `<select id=fm aria-label="Filter by month" style="width:auto">${options}</select>`;
+}
+
 async function crud(m,host=$("#main")){
  let cf=M[m];const col=cf.col||m,w=can(cf.perm||m,true),refs={};if(m==="patients"&&can("fees"))cf={...cf,cols:[...cf.cols,"dueNext","lastSub"]};
  for(const f of cf.f)if(f[2]==="ref")refs[f[4]]=await load(f[4]);
@@ -168,16 +213,17 @@ async function crud(m,host=$("#main")){
  const grp=(L,H)=>{const G={};L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
   return Object.keys(G).sort().reverse().map(k=>{const I=G[k],rs=I.map(i=>L[i]),tot=rs.reduce((a,r)=>a+amt(r),0),pn=rs.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0),n=cf.cols.length+1,nm=k==="No month"?k:esc(mon(k));
    return `<tr class=mh><td colspan=${n}>${nm} · ${rs.length} ${m==="fees"?"fees":"records"}</td></tr>`+I.map(i=>H[i]).join("")+`<tr class=ms><td colspan=${n}>Total ${nm}: <b>${PKR(tot)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(tot-pn)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(pn)}</b></span>`:""}</td></tr>`}).join("")};
- const draw=q=>{const sf=m==="patients"?PS:"",L=rows.filter(r=>(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+ const draw=q=>{const sf=m==="patients"?PS:"",L=rows.filter(r=>passesMonthFilter(m,r)&&(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
   if($("#tot")&&(m==="fees"||cf.col==="ledger")){$("#tot").innerHTML=DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:""}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
   const H=L.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${i+1}</td>`:""}${cf.cols.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id}>Edit</button> <button class="s d" data-a=dl data-i=${r.id}>Delete</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(L,H):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`};
- host.innerHTML=`<div class=bar><h2>${cf.t}</h2><input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${m==="fees"?basisSel():""}${w?`<button id=add>Add</button>`:""}</div>${m==="patients"?`<div class=bar id=pts></div>`:""}
+ host.innerHTML=`<div class=bar><h2>${cf.t}</h2><input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${m==="fees"?basisSel():""}${w?`<button id=add>Add</button>`:""}</div>${m==="patients"?`<div class=bar id=pts></div>`:""}
  <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${cf.cols.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
  const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
   if(cn("Not set"))T.push(["Not set","Status not set"]);else if(PS==="Not set")PS="Active";
   P.innerHTML=T.map(([z,l])=>`<button class="${PS===z?"":"g"}" data-s="${z}">${l} (${cn(z)})</button>`).join("")+`<span style="margin-left:auto;font-weight:700">Total clients: ${rows.length}</span>`};
  tabs();draw("");$("#q").oninput=e=>draw(e.target.value);
  if($("#fp"))$("#fp").onclick=()=>{FP=!FP;$("#fp").className=FP?"d":"g";draw($("#q").value)};
+ if($("#fm"))$("#fm").onchange=e=>{FM=e.target.value;draw($("#q").value)};
  if($("#pts"))$("#pts").onclick=e=>{const b=e.target.closest("button");if(b){PS=b.dataset.s;tabs();draw($("#q").value)}};
  const edit=rec=>{const d=document.createElement("dialog");
   d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}${cf.f.map(([k,l,t,rq,o])=>`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${rec?.[k]===x||rec?.[k]&&nk(rec[k])===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):""))}">`)).join("")}
@@ -211,7 +257,7 @@ async function crud(m,host=$("#main")){
    printDoc("Progress report: "+esc(r.patient_n),`<table><tr><th>Date</th><th>Goal</th><th>Activities</th><th>Score</th><th>Notes</th></tr>${L.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.goal)}</td><td>${esc(x.activity)}</td><td>${esc(x.score)}/100</td><td>${esc(x.notes)}</td></tr>`).join("")}</table>`)}}}
 
 /* ---------- accounts ---------- */
-let ACC="assess",PS="Active",FP=false;
+let ACC="assess",PS="Active",FP=false,FM="";
 async function acct(){
  $("#main").innerHTML=`<div class=bar><h2>Accounts</h2><button id=ta class="${ACC==="assess"?"":"g"}">Income</button><button id=te class="${ACC==="expense"?"":"g"}">Expense</button></div><div id=sub></div>`;
  $("#ta").onclick=()=>{ACC="assess";acct()};$("#te").onclick=()=>{ACC="expense";acct()};
