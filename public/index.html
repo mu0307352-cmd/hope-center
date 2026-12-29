@@ -284,6 +284,12 @@ function askPrintOptions(title, buttonText, months) {
   });
 }
 
+// The small notes printed at the top of a report.
+function topNotesHtml() {
+  const basisNames = { month: "fee month", date: "fee date", sub: "received date" };
+  return `<p style="color:#555;font-size:13px">Fees counted by: <b>${basisNames[BASIS]}</b></p>`;
+}
+
 async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
@@ -309,7 +315,7 @@ async function reports(){
       months.reverse();
     }
   }
-  let html = "";
+  let html = topNotesHtml();
   for (const month of months) {
     const records = E.filter((record) => K(record) === month)
       .sort((a, b) => String(a.d).localeCompare(String(b.d)));

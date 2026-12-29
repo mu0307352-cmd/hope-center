@@ -166,11 +166,11 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Where | Reports print, `reports()` in `public/index.html` |
 | Impact | The same December total changes when the "Fees counted by" setting changes (fee month, fee date, received date). A paper copy cannot show which setting was used, so two printouts can disagree and nobody knows why |
 | Root cause | The setting (`BASIS`) is stored in the browser and used for the month grouping, but the printout never mentions it |
-| Fix | Planned: one line at the top: "Fees counted by: fee month" |
-| Code | To do |
+| Fix | A line at the top of the print: "Fees counted by: fee month" (or fee date, or received date) |
+| Code | `topNotesHtml`, the `#pr` button in `reports()` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet |
-| Status | Open |
+| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-003: Print has no printed date
