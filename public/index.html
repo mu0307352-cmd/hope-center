@@ -308,6 +308,11 @@ function grandTotalHtml(allRecords) {
     <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p>`;
 }
 
+// One line about fees that are still pending. They are NOT counted as income above.
+function pendingHtml(pendingFees, pendingAmount) {
+  return `<p style="color:#555;font-size:13px">Pending fees (all months, not counted as income): <b>${pendingFees.length}</b> fees, <b>${PKR(pendingAmount)}</b></p>`;
+}
+
 async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
@@ -347,6 +352,7 @@ async function reports(){
   if (months.length > 1) {
     html = html + grandTotalHtml(printedRecords);
   }
+  html = html + pendingHtml(pend, pa);
   printDoc("Monthly financial report", html);
  };
  $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);

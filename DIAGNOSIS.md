@@ -251,11 +251,11 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Where | Reports print, `reports()` |
 | Impact | Total income counts only fees that were received (correct), but the paper does not say money is still pending, so income looks low |
 | Root cause | The pending amount is shown on the screen only |
-| Fix | Planned: a line at the end: pending fees (not counted as income), how many and how much |
-| Code | To do |
+| Fix | A line at the end: how many fees are pending and the amount, marked as not counted as income |
+| Code | `pendingHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet |
-| Status | Open |
+| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-008: Duplicate fees can inflate the totals without a warning in print
