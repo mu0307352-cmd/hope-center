@@ -268,11 +268,11 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Where | Reports print, `reports()`; related to the receipt number bug (`nextR`) |
 | Impact | If the same fee was entered twice, income is counted twice. The Fees screen warns about this, the report does not |
 | Root cause | The duplicate check exists only inside the Fees screen |
-| Fix | Planned: a warning at the top of the print: possible duplicate fees, how many and how much (same rule as the Fees screen: same client, date, type, month and amount) |
-| Code | To do |
+| Fix | A red warning at the top of the print when possible duplicate fees exist (same rule as the Fees screen) |
+| Code | `duplicateFees`, `duplicateWarningHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet |
-| Status | Open |
+| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Later: a reusable "Are you sure?" pop-up for delete

@@ -313,6 +313,32 @@ function pendingHtml(pendingFees, pendingAmount) {
   return `<p style="color:#555;font-size:13px">Pending fees (all months, not counted as income): <b>${pendingFees.length}</b> fees, <b>${PKR(pendingAmount)}</b></p>`;
 }
 
+// Finds fees that look entered twice. Same rule as the Fees screen:
+// same client, date, type, month and amount. The first one is fine, the others are "extra".
+function duplicateFees(fees) {
+  const seen = {};
+  let extraCount = 0;
+  let extraAmount = 0;
+  for (const fee of fees) {
+    const key = [fee.patient, fee.date, fee.type, fee.amount, fee.month].join("|");
+    if (seen[key]) {
+      extraCount = extraCount + 1;
+      extraAmount = extraAmount + amt(fee);
+    }
+    seen[key] = true;
+  }
+  return { count: extraCount, amount: extraAmount };
+}
+
+// A red warning for the top of the print. Empty when there are no duplicates.
+function duplicateWarningHtml(fees) {
+  const duplicates = duplicateFees(fees);
+  if (duplicates.count === 0) {
+    return "";
+  }
+  return `<p style="color:#b00020;font-weight:bold">Warning: ${duplicates.count} fee(s) look entered twice (${PKR(duplicates.amount)}). Income may be counted twice.</p>`;
+}
+
 async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
@@ -338,7 +364,7 @@ async function reports(){
       months.reverse();
     }
   }
-  let html = topNotesHtml();
+  let html = topNotesHtml() + duplicateWarningHtml(fe);
   let printedRecords = [];
   for (const month of months) {
     const records = E.filter((record) => K(record) === month)
