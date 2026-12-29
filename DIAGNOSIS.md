@@ -288,7 +288,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | Pending fees are filtered by their **fee month** to the months being printed. Fee month is used, whatever the "Fees counted by" setting is, because a pending fee has no received date |
 | Code | `pendingMonth`, `pendingHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet (see the test note in the reply of 29 Dec 2026) |
+| Tested | 29 Dec 2026 on a test copy with a fake database: 2 pending in Nov and 1 in Dec. Nov print shows 2 fees (Rs 3,000), Dec print shows 1 fee (Rs 3,000), all months shows 3 fees (Rs 6,000). Still needs the owner's own test |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Every number on a printout must follow the months chosen in the pop-up |
 
