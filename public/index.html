@@ -12,7 +12,8 @@ nav{background:var(--ink);color:#cfe3e8;padding:18px 12px;position:sticky;top:0;
 nav h1{font-size:17px;color:#fff;margin:0 8px 2px}nav small{display:block;margin:0 8px 16px;color:#8fb0b8}
 nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:inherit;text-decoration:none;cursor:pointer}
 nav a.on,nav a:hover{background:var(--pri);color:#fff}
-nav .ico{width:22px;text-align:center;flex:none}
+nav .ico{width:22px;height:22px;flex:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 #navtoggle{width:100%;margin-bottom:10px;padding:6px}
 .app.slim{grid-template-columns:68px 1fr}.app.slim nav{padding:18px 8px}
 .app.slim .label,.app.slim nav h1,.app.slim nav small{display:none}.app.slim nav a{justify-content:center;padding:9px 0}
@@ -69,8 +70,7 @@ const M={
  assess:{t:"Income",col:"ledger",perm:"ledger",flt:x=>!isExp(x),f:[["date","Date","date",1],["kind","Assessment type","select",1,["Assessment","General assessment"]],["patient","Client","ref",0,"patients"],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","kind","patient","desc","amount"]},
  expense:{t:"Expenses",col:"ledger",perm:"ledger",flt:x=>isExp(x),fixed:{kind:"Other expenses"},f:[["date","Date","date",1],["category","Category","select",0,["Salary","Rent","Utilities","Equipment","Supplies","Donation","Other"]],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","category","desc","amount"]}
 };
-// Side menu: [page, name, icon]
-const NAV=[["dashboard","Dashboard","🏠"],["patients","Clients","👥"],["appointments","Appointments","📅"],["fees","Fees & receipts","🧾"],["ledger","Accounts","📒"],["staff","Staff & interns","🧑‍💼"],["staffatt","Staff attendance","✅"],["progress","Progress reports","📈"],["reports","Reports","📊"],["users","Users & backup","⚙️"]];
+const NAV=[["dashboard","Dashboard"],["patients","Clients"],["appointments","Appointments"],["fees","Fees & receipts"],["ledger","Accounts"],["staff","Staff & interns"],["staffatt","Staff attendance"],["progress","Progress reports"],["reports","Reports"],["users","Users & backup"]];
 const PERM={admin:"*",
  reception:{dashboard:"r",patients:"w",appointments:"w",fees:"w",progress:"r",staffatt:"w"},
  accounts:{dashboard:"r",fees:"w",ledger:"w",reports:"r",patients:"r"},
@@ -140,13 +140,34 @@ function toggleNavMode() {
   showNavMode();
 }
 
-// One side menu link: a small icon and the name. The name is also the hover tip.
-function navLinkHtml(item) {
-  return `<a data-m=${item[0]} title="${esc(item[1])}"><span class=ico aria-hidden=true>${item[2]}</span><span class=label>${esc(item[1])}</span></a>`;
+// Simple line icons (from the free Feather icon set, MIT licence).
+// Each one is the inside of a 24 x 24 picture, drawn with a plain line.
+const ICONS = {
+  dashboard: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  patients: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  appointments: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  fees: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  ledger: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  staff: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  staffatt: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  progress: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  users: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  signout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+};
+
+function iconHtml(name) {
+  return `<svg class=icon viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 }
 
-function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=g title="Show or hide the menu names" aria-label="Show or hide the menu names">☰</button><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
-${NAV.filter(n=>can(n[0])).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico aria-hidden=true>🚪</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
+// One side menu link: a small icon and the name. The name is also the hover tip.
+function navLinkHtml(item) {
+  return `<a data-m=${item[0]} title="${esc(item[1])}"><span class=ico>${iconHtml(item[0])}</span><span class=label>${esc(item[1])}</span></a>`;
+}
+
+function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=g title="Show or hide the menu names" aria-label="Show or hide the menu names">${iconHtml("menu")}</button><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
+${NAV.filter(n=>can(n[0])).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico>${iconHtml("signout")}</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;FM="";if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
  $("#out").onclick=()=>signOut(auth);
  $("#navtoggle").onclick=toggleNavMode;showNavMode()}
