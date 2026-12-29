@@ -234,11 +234,11 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Where | Reports print, "All months" option |
 | Impact | One month can end in the middle of a page and the next one starts right below it, which is hard to read and to file |
 | Root cause | No page-break rule between months |
-| Fix | Planned: start each month after the first on a new page |
-| Code | To do |
+| Fix | Each month is wrapped in its own block, and every month after the first starts on a new page |
+| Code | `monthReportHtml`, `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet |
-| Status | Open |
+| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-007: Pending fees are not mentioned in the print
