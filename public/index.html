@@ -62,6 +62,9 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .brandside>*{position:relative}.logotile{width:84px;height:84px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #0003;margin-bottom:24px;}.logotile img{width:60px;height:60px;object-fit:contain}
 .brandside h1{margin:0 0 10px;font-size:34px;line-height:1.15}.tagline{margin:0;font-size:18px;opacity:.9}
 .features{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:12px}.features li{display:flex;align-items:center;gap:10px;font-size:16px}.features .tick{width:24px;height:24px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center}.features svg{width:14px;height:14px}
+.features li{opacity:0;animation:appear .6s ease forwards}.features li:nth-child(1){animation-delay:.6s}.features li:nth-child(2){animation-delay:1.4s}.features li:nth-child(3){animation-delay:2.2s}
+@keyframes appear{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.features li{animation:none;opacity:1}}
 .formside{display:flex;align-items:center;justify-content:center;padding:32px;background:var(--bg)}
 #login{width:100%;max-width:380px;background:#fff;padding:32px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 40px #17303b14}
 #login h2{margin:0 0 4px;font-size:26px}#login label{display:block;margin:14px 0 4px;font-size:13px;color:var(--mut)}#login .remember{display:flex;margin-top:14px;color:var(--ink)}.hint{margin:0;color:var(--mut);font-size:14px}
