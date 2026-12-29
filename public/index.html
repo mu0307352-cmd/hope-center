@@ -111,6 +111,12 @@ const fmt=(r,k)=>k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.rea
 function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
 
 /* ---------- login ---------- */
+// After signing out, remove the old page (for example #appointments) from the address.
+function signOutNow() {
+  history.replaceState(null, "", location.pathname + location.search);
+  signOut(auth);
+}
+
 function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center</h2>
 <label>Email</label><input id=em type=email autocomplete=username><label style="display:block;margin-top:10px">Password</label><input id=pw type=password autocomplete=current-password>
 <p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button></div>`;
@@ -236,7 +242,7 @@ function navLinkHtml(item) {
 function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=brand title="Show or hide the menu names" aria-label="Show or hide the menu names"><span class=ico>${iconHtml("menu")}</span><span class=label>Hope ERP</span></button><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
 ${NAV.filter(canSeeNavItem).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico>${iconHtml("signout")}</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;resetListFilters();if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
- $("#out").onclick=()=>signOut(auth);
+ $("#out").onclick=signOutNow;
  $("#navtoggle").onclick=toggleNavMode;showNavMode()}
 addEventListener("hashchange",()=>me&&go());
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.basis!==undefined){BASIS=t.value;try{localStorage.setItem("hopeBasis",BASIS)}catch(x){}go()}});
