@@ -71,7 +71,7 @@ const M={
  assess:{t:"Income",col:"ledger",perm:"ledger",flt:x=>!isExp(x),f:[["date","Date","date",1],["kind","Assessment type","select",1,["Assessment","General assessment"]],["patient","Client","ref",0,"patients"],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","kind","patient","desc","amount"]},
  expense:{t:"Expenses",col:"ledger",perm:"ledger",flt:x=>isExp(x),fixed:{kind:"Other expenses"},f:[["date","Date","date",1],["category","Category","select",0,["Salary","Rent","Utilities","Equipment","Supplies","Donation","Other"]],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","category","desc","amount"]}
 };
-const NAV=[["dashboard","Dashboard"],["patients","Clients"],["appointments","Appointments"],["fees","Fees & receipts"],["ledger","Accounts"],["staff","Staff & interns"],["staffatt","Staff attendance"],["progress","Progress reports"],["reports","Reports"],["users","Users & backup"]];
+const NAV=[["dashboard","Dashboard"],["patients","Clients"],["appointments","Appointments"],["fees","Fees & receipts"],["ledger","Accounts"],["staff","Staff & interns"],["progress","Progress reports"],["reports","Reports"],["users","Users & backup"]];
 const PERM={admin:"*",
  reception:{dashboard:"r",patients:"w",appointments:"w",fees:"w",progress:"r",staffatt:"w"},
  accounts:{dashboard:"r",fees:"w",ledger:"w",reports:"r",patients:"r"},
@@ -150,7 +150,6 @@ const ICONS = {
   fees: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   ledger: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
   staff: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
-  staffatt: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   progress: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
   reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
   users: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
@@ -162,13 +161,69 @@ function iconHtml(name) {
   return `<svg class=icon viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 }
 
+// ---------- Staff pages: "Staff & interns" and "Attendance" share one menu link ----------
+function isStaffPage(page) {
+  return page === "staff" || page === "staffatt";
+}
+
+// The staff link is shown when the user can open at least one of the two staff pages.
+function canSeeNavItem(item) {
+  if (item[0] === "staff") {
+    return can("staff") || can("staffatt");
+  }
+  return can(item[0]);
+}
+
+// Where a menu link goes. Someone who may only mark attendance goes straight there.
+function navTarget(item) {
+  if (item[0] === "staff" && !can("staff")) {
+    return "staffatt";
+  }
+  return item[0];
+}
+
+// The two tabs at the top of the staff pages. Nothing is shown when only one page is allowed.
+function staffTabsHtml(activePage) {
+  if (!can("staff") || !can("staffatt")) {
+    return "";
+  }
+  const tabs = [["staff", "Staff & interns"], ["staffatt", "Attendance"]];
+  let buttons = "";
+  for (const tab of tabs) {
+    let style = "g";
+    if (tab[0] === activePage) {
+      style = "";
+    }
+    buttons = buttons + `<button class="${style}" data-page=${tab[0]}>${tab[1]}</button>`;
+  }
+  return `<div class=bar id=stafftabs>${buttons}</div>`;
+}
+
+// Put the tabs on top of a staff page that was just drawn, and make them work.
+function showStaffTabs(page) {
+  if (!isStaffPage(page)) {
+    return;
+  }
+  $("#main").insertAdjacentHTML("afterbegin", staffTabsHtml(page));
+  const tabs = $("#stafftabs");
+  if (!tabs) {
+    return;
+  }
+  tabs.onclick = (event) => {
+    const button = event.target.closest("button");
+    if (button) {
+      location.hash = button.dataset.page;
+    }
+  };
+}
+
 // One side menu link: a small icon and the name. The name is also the hover tip.
 function navLinkHtml(item) {
-  return `<a data-m=${item[0]} title="${esc(item[1])}"><span class=ico>${iconHtml(item[0])}</span><span class=label>${esc(item[1])}</span></a>`;
+  return `<a data-m=${navTarget(item)} title="${esc(item[1])}"><span class=ico>${iconHtml(item[0])}</span><span class=label>${esc(item[1])}</span></a>`;
 }
 
 function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=brand title="Show or hide the menu names" aria-label="Show or hide the menu names"><span class=ico>${iconHtml("menu")}</span><span class=label>Hope ERP</span></button><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
-${NAV.filter(n=>can(n[0])).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico>${iconHtml("signout")}</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
+${NAV.filter(canSeeNavItem).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico>${iconHtml("signout")}</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;FM="";if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
  $("#out").onclick=()=>signOut(auth);
  $("#navtoggle").onclick=toggleNavMode;showNavMode()}
@@ -179,9 +234,9 @@ document.addEventListener("click",e=>goTile(e.target.closest(".tile[data-go]")))
 document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.closest&&e.target.closest(".tile[data-go]"))});
 async function go(skip){
  const m=location.hash.slice(1)||"dashboard";if(!can(m))return location.hash="dashboard";
- document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m));
+ document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m||(isStaffPage(m)&&isStaffPage(a.dataset.m))));
  if(!names().every(c=>CACHE[c]))$("#main").innerHTML="Loading…";
- await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
+ await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));showStaffTabs(m);if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
 
 /* ---------- dashboard ---------- */
 const mk=d=>(d||"").slice(0,7);const KS=["Active","Discharged","Child on leave"];const isExp=x=>["Other expenses","Expenses","Expense"].includes(x.kind);
