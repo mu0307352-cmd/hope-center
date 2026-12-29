@@ -23,6 +23,8 @@ main{padding:22px;min-width:0}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar h2{margin:0;flex:1;font-size:22px}
 input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .bar input{width:220px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pagehead h2{margin:0;font-size:22px}.headactions{display:flex;gap:8px;flex-wrap:wrap}
+.tools #q{flex:1 1 220px;max-width:340px}.tools .colpick{margin-left:auto}
 button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:700}
 button:hover{background:var(--pri2)}button.g{background:#e6eef0;color:var(--ink)}button.d{background:var(--warn)}button.s{padding:4px 9px;font-size:13px}
 :focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
@@ -383,6 +385,17 @@ async function dash(){
  ${staffChartHtml(sa,ms)}`}
 
 /* ---------- generic module ---------- */
+// ---------- Page top: heading + main buttons on one line, search and filters below ----------
+// title: the page name. actionsHtml: the main buttons (Add, Print...), shown at the right of the heading.
+function pageHeaderHtml(title, actionsHtml) {
+  return `<div class=pagehead><h2>${title}</h2><div class=headactions>${actionsHtml}</div></div>`;
+}
+
+// The line under the heading for search, filters and Show / hide.
+function toolsHtml(contentHtml) {
+  return `<div class="bar tools">${contentHtml}</div>`;
+}
+
 // ---------- Pop-up windows (one place for all of them) ----------
 // Make an empty pop-up. width is optional, for example "min(780px,96vw)".
 function newDialog(width) {
@@ -765,7 +778,7 @@ async function crud(m,host=$("#main")){
  const draw=(q,keepPage)=>{if(!keepPage)PAGE=1;const sf=m==="patients"?PS:"",L=rows.filter(r=>passesMonthFilter(m,r)&&passesAttendanceFilter(m,r)&&(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
   if($("#tot")&&(m==="fees"||cf.col==="ledger")){$("#tot").innerHTML=DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:""}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
   const SHOWN=rowsOfThisPage(m,L,m==="fees"||cf.col==="ledger"),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${pageOffset()+i+1}</td>`:""}${COLS.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id} title="Edit" aria-label="Edit">${iconHtml("edit")}</button> <button class="s d" data-a=dl data-i=${r.id} title="Delete" aria-label="Delete">${iconHtml("trash")}</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length,m)};
- host.innerHTML=`<div class=bar><h2>${cf.t}</h2><input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${attendanceFiltersHtml(m,rows)}${m==="fees"?basisSel():""}${columnPickerHtml(m,cf.cols,lbl)}${w?`<button id=add>Add</button>`:""}</div>${m==="patients"?`<div class=bar id=pts></div>`:""}
+ host.innerHTML=`${pageHeaderHtml(cf.t,w?`<button id=add>Add</button>`:"")}${toolsHtml(`<input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${attendanceFiltersHtml(m,rows)}${m==="fees"?basisSel():""}${columnPickerHtml(m,cf.cols,lbl)}`)}${m==="patients"?`<div class=bar id=pts></div>`:""}
  <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${COLS.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${pagerSlotHtml()}${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
  const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
   if(cn("Not set"))T.push(["Not set","Status not set"]);else if(PS==="Not set")PS="Active";
@@ -825,7 +838,7 @@ async function reports(){
  const ms=Object.keys(T).sort().reverse(),tot=k=>ms.reduce((a,m)=>a+T[m][k],0),pend=fe.filter(x=>!recd(x)),pa=pend.reduce((a,x)=>a+amt(x),0);
  const RCOLS=[{key:"month",label:"Month",cell:m=>esc(m)},{key:"income",label:"Income",cell:m=>PKR(T[m].i)},{key:"expenses",label:"Expenses",cell:m=>PKR(T[m].e)},{key:"net",label:"Net",cell:m=>`<b>${PKR(T[m].i-T[m].e)}</b>`}];
  const RTABLE=simpleTableHtml({moduleName:"reports",columns:RCOLS,rows:ms,action:{head:"Details",cell:m=>`<button class="s g" data-m="${esc(m)}" aria-label="Show details for ${esc(m)}">${EYE}</button>`},emptyText:"No financial records yet.",bodyId:"rb"});
- $("#main").innerHTML=`<div class=bar><h2>Monthly financial report</h2>${basisSel()}${pickerForColumns("reports",RCOLS)}<button class=g id=pr>Print</button><button id=dw>Download</button></div>
+ $("#main").innerHTML=`${pageHeaderHtml("Monthly financial report",`<button class=g id=pr>Print</button><button id=dw>Download</button>`)}${toolsHtml(basisSel()+pickerForColumns("reports",RCOLS))}
  ${RTABLE}
  <p style="color:var(--mut)">Fees are counted by the setting chosen above (fee month, fee date or received date). Only received fees count as income; fees with a due date but no submission date are pending and are not counted.${pend.length?` Pending now: <b>${pend.length}</b> fees, ${PKR(pa)}.`:""}</p>`;
  wireColumnPicker("reports",reports);
@@ -850,7 +863,7 @@ async function users(){
  const U=await load("users");
  const UCOLS=[{key:"name",label:"Name",cell:u=>esc(u.name)},{key:"email",label:"Email",cell:u=>esc(u.email)},{key:"role",label:"Role",cell:u=>esc(u.role)}];
  const UTABLE=simpleTableHtml({moduleName:"users",columns:UCOLS,rows:U,action:{head:"",cell:u=>u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"},emptyText:"No users.",bodyId:"ub"});
- $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2>${pickerForColumns("users",UCOLS)}<button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button></div>
+ $("#main").innerHTML=`${pageHeaderHtml("Users & backup",`<button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button>`)}${toolsHtml(pickerForColumns("users",UCOLS))}
  ${UTABLE}
  <p style="color:var(--mut)">Daily automatic cloud backups are configured on Google Cloud (see README). This button saves an extra copy to your computer.</p>`;
  wireColumnPicker("users",users);
