@@ -449,6 +449,66 @@ function columnPickerHtml(moduleName, columns, nameOf) {
   return `<details id=colpick class=colpick><summary>${iconHtml("columns")}<span>Show / hide</span></summary><div class=colbox>${boxes}<button class=g id=colall type=button>Show all</button></div></details>`;
 }
 
+// Connects the Show / hide box to its page. redraw() draws the page again;
+// the box is opened again afterwards so several columns can be ticked in a row.
+function wireColumnPicker(moduleName, redraw) {
+  const redrawAndReopen = async () => {
+    await redraw();
+    $("#colpick").open = true;
+  };
+  $("#colpick").onchange = (event) => {
+    setColumnShown(moduleName, event.target.dataset.key, event.target.checked);
+    redrawAndReopen();
+  };
+  $("#colall").onclick = () => {
+    saveHiddenColumns(moduleName, []);
+    redrawAndReopen();
+  };
+}
+
+// Close the Show / hide box when the person clicks anywhere outside it.
+document.addEventListener("click", (event) => {
+  const box = $("#colpick");
+  if (box && box.open && !box.contains(event.target)) {
+    box.open = false;
+  }
+});
+
+// ---------- Plain tables with Show / hide (Reports, Users) ----------
+// columns: a list of {key, label, cell(row)}. The action column (buttons) is always shown.
+function pickerForColumns(moduleName, columns) {
+  const keys = columns.map((column) => column.key);
+  const nameOf = (key) => columns.find((column) => column.key === key).label;
+  return columnPickerHtml(moduleName, keys, nameOf);
+}
+
+function shownColumns(moduleName, columns) {
+  const keys = visibleColumns(moduleName, columns.map((column) => column.key));
+  return columns.filter((column) => keys.includes(column.key));
+}
+
+// options: moduleName, columns, rows, action {head, cell(row)}, emptyText, bodyId
+function simpleTableHtml(options) {
+  const shown = shownColumns(options.moduleName, options.columns);
+  let head = "";
+  for (const column of shown) {
+    head = head + `<th>${column.label}</th>`;
+  }
+  head = head + `<th>${options.action.head}</th>`;
+  let body = "";
+  for (const row of options.rows) {
+    let cells = "";
+    for (const column of shown) {
+      cells = cells + `<td>${column.cell(row)}</td>`;
+    }
+    body = body + `<tr>${cells}<td>${options.action.cell(row)}</td></tr>`;
+  }
+  if (options.rows.length === 0) {
+    body = `<tr><td colspan=${shown.length + 1}>${options.emptyText}</td></tr>`;
+  }
+  return `<div class=wrap><table><thead><tr>${head}</tr></thead><tbody id=${options.bodyId}>${body}</tbody></table></div>`;
+}
+
 // ---------- Fees list: shorter column names ----------
 // The Fees table has many columns, so two long names are shortened in the table only.
 // The Add / Edit form keeps the full names. Empty text means "use the normal name".
@@ -700,9 +760,7 @@ async function crud(m,host=$("#main")){
  if($("#am"))$("#am").onchange=e=>{AM=e.target.value;draw($("#q").value)};
  if($("#ad"))$("#ad").onchange=e=>{AD=e.target.value;draw($("#q").value)};
  if($("#ast"))$("#ast").onchange=e=>{AS=e.target.value;draw($("#q").value)};
- const redrawKeepingBox=async()=>{const q=$("#q").value;await crud(m,host);$("#colpick").open=true;$("#q").value=q;$("#q").dispatchEvent(new Event("input"))};
- $("#colpick").onchange=e=>{setColumnShown(m,e.target.dataset.key,e.target.checked);redrawKeepingBox()};
- $("#colall").onclick=()=>{saveHiddenColumns(m,[]);redrawKeepingBox()};
+ wireColumnPicker(m,async()=>{const q=$("#q").value;await crud(m,host);$("#q").value=q;$("#q").dispatchEvent(new Event("input"))});
  if($("#pts"))$("#pts").onclick=e=>{const b=e.target.closest("button");if(b){PS=b.dataset.s;tabs();draw($("#q").value)}};
  const edit=rec=>{const d=document.createElement("dialog");
   d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}<div class=fields>${cf.f.map(([k,l,t,rq,o])=>fieldBox(k,t,`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${rec?.[k]===x||rec?.[k]&&nk(rec[k])===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):""))}">`))).join("")}</div>
@@ -748,13 +806,16 @@ async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
  const ms=Object.keys(T).sort().reverse(),tot=k=>ms.reduce((a,m)=>a+T[m][k],0),pend=fe.filter(x=>!recd(x)),pa=pend.reduce((a,x)=>a+amt(x),0);
- $("#main").innerHTML=`<div class=bar><h2>Monthly financial report</h2>${basisSel()}<button class=g id=pr>Print</button><button id=dw>Download</button></div>
- <div class=wrap><table><thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th><th>Details</th></tr></thead><tbody id=rb>${ms.map(m=>`<tr><td>${esc(m)}</td><td>${PKR(T[m].i)}</td><td>${PKR(T[m].e)}</td><td><b>${PKR(T[m].i-T[m].e)}</b></td><td><button class="s g" data-m="${esc(m)}" aria-label="Show details for ${esc(m)}">${EYE}</button></td></tr>`).join("")||"<tr><td colspan=5>No financial records yet.</td></tr>"}</tbody></table></div>
+ const RCOLS=[{key:"month",label:"Month",cell:m=>esc(m)},{key:"income",label:"Income",cell:m=>PKR(T[m].i)},{key:"expenses",label:"Expenses",cell:m=>PKR(T[m].e)},{key:"net",label:"Net",cell:m=>`<b>${PKR(T[m].i-T[m].e)}</b>`}];
+ const RTABLE=simpleTableHtml({moduleName:"reports",columns:RCOLS,rows:ms,action:{head:"Details",cell:m=>`<button class="s g" data-m="${esc(m)}" aria-label="Show details for ${esc(m)}">${EYE}</button>`},emptyText:"No financial records yet.",bodyId:"rb"});
+ $("#main").innerHTML=`<div class=bar><h2>Monthly financial report</h2>${basisSel()}${pickerForColumns("reports",RCOLS)}<button class=g id=pr>Print</button><button id=dw>Download</button></div>
+ ${RTABLE}
  <p style="color:var(--mut)">Fees are counted by the setting chosen above (fee month, fee date or received date). Only received fees count as income; fees with a due date but no submission date are pending and are not counted.${pend.length?` Pending now: <b>${pend.length}</b> fees, ${PKR(pa)}.`:""}</p>`;
+ wireColumnPicker("reports",reports);
  $("#rb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),nx=tr.nextElementSibling;
   if(nx&&nx.classList.contains("det")){nx.remove();return}
   const m=b.dataset.m,L=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=L.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=L.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
-  tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=5><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
+  tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=${shownColumns("reports",RCOLS).length+1}><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
  $("#pr").onclick=()=>printDoc("Monthly financial report",$(".wrap").innerHTML);
  $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);
@@ -770,9 +831,12 @@ function dl(name,type,text){const a=document.createElement("a");a.href=URL.creat
 /* ---------- users & backup ---------- */
 async function users(){
  const U=await load("users");
- $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2><button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button></div>
- <div class=wrap><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"}</td></tr>`).join("")}</tbody></table></div>
+ const UCOLS=[{key:"name",label:"Name",cell:u=>esc(u.name)},{key:"email",label:"Email",cell:u=>esc(u.email)},{key:"role",label:"Role",cell:u=>esc(u.role)}];
+ const UTABLE=simpleTableHtml({moduleName:"users",columns:UCOLS,rows:U,action:{head:"",cell:u=>u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"},emptyText:"No users.",bodyId:"ub"});
+ $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2>${pickerForColumns("users",UCOLS)}<button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button></div>
+ ${UTABLE}
  <p style="color:var(--mut)">Daily automatic cloud backups are configured on Google Cloud (see README). This button saves an extra copy to your computer.</p>`;
+ wireColumnPicker("users",users);
  $("#bk").onclick=async()=>{const all={};for(const c of ["users","patients","appointments","fees","ledger","staff","progress"])all[c]=await fetchC(c);dl(`hope-backup-${today()}.json`,"application/json",JSON.stringify(all,null,1))};
  $("tbody").onclick=async e=>{const b=e.target.closest("button");if(b&&confirm("Remove this user's access?")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
  $("#add").onclick=()=>{const d=document.createElement("dialog");
