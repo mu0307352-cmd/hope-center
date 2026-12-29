@@ -251,6 +251,88 @@ const basisSel=()=>`<label style="color:var(--mut);font-size:13px">Fees counted 
 const amt=x=>Number(String(x.amount??0).replace(/,/g,""))||0;
 const recd=x=>!(x.due&&!x.sub);
 const money=(fe,lg)=>[...fe.filter(recd).map(x=>({m:fm(x),d:x.sub||x.date||"",t:"i",src:"Fee",who:x.patient_n||"",what:[x.type,x.month?mon(x.month):"",x.receipt].filter(Boolean).join(" · "),amt:amt(x)})),...lg.map(x=>({m:mk(x.date),d:x.date||"",t:isExp(x)?"e":"i",src:isExp(x)?"Expense":(kindName(x.kind)||"Income"),who:x.patient_n||"",what:[x.category,x.desc].filter(Boolean).join(" · "),amt:amt(x)}))];
+// ---------- Dashboard: staff attendance card ----------
+// Counts Present / Late / Absent / Leave in a list of attendance rows.
+// percent = (Present + Late) out of all marked rows, or null when nothing is marked.
+function attendanceCounts(rows) {
+  const counts = { present: 0, late: 0, absent: 0, leave: 0, total: 0, percent: null };
+  for (const row of rows) {
+    if (row.status === "Present") {
+      counts.present = counts.present + 1;
+    } else if (row.status === "Late") {
+      counts.late = counts.late + 1;
+    } else if (row.status === "Absent") {
+      counts.absent = counts.absent + 1;
+    } else if (row.status === "Leave") {
+      counts.leave = counts.leave + 1;
+    }
+  }
+  counts.total = counts.present + counts.late + counts.absent + counts.leave;
+  if (counts.total > 0) {
+    counts.percent = Math.round(100 * (counts.present + counts.late) / counts.total);
+  }
+  return counts;
+}
+
+// The biggest (newest) text in a list. Dates and months are written so that this works.
+function newestOf(values) {
+  let newest = "";
+  for (const value of values) {
+    if (value > newest) {
+      newest = value;
+    }
+  }
+  return newest;
+}
+
+// What the dashboard card shows. If this month has no data, it uses the newest month that has data.
+// If today has no data, it uses the newest day that has data. Future dates are ignored.
+function staffCardInfo(allRows, thisMonth, todayDate) {
+  const marked = allRows.filter((row) => row.date && row.date <= todayDate && attendanceCounts([row]).total === 1);
+  let month = thisMonth;
+  if (!marked.some((row) => mk(row.date) === thisMonth)) {
+    month = newestOf(marked.map((row) => mk(row.date)));
+  }
+  let day = todayDate;
+  if (!marked.some((row) => row.date === todayDate)) {
+    day = newestOf(marked.map((row) => row.date));
+  }
+  return {
+    month: month,
+    day: day,
+    monthCounts: attendanceCounts(marked.filter((row) => mk(row.date) === month)),
+    dayCounts: attendanceCounts(marked.filter((row) => row.date === day)),
+  };
+}
+
+// The card itself. staffCount = how many staff are active (to say "3 of 10 marked").
+function staffTileHtml(info, staffCount, thisMonth, todayDate) {
+  let bigNumber = "–";
+  if (info.monthCounts.percent !== null) {
+    bigNumber = info.monthCounts.percent + "%";
+  }
+  let title = "Staff attendance";
+  if (info.month !== "") {
+    title = title + " · " + mon(info.month);
+    if (info.month !== thisMonth) {
+      title = title + " (latest with data)";
+    }
+  }
+  const day = info.dayCounts;
+  let dayLine = "Nothing marked yet";
+  if (day.total > 0) {
+    let dayName = "Last marked " + info.day;
+    if (info.day === todayDate) {
+      dayName = "Today";
+    }
+    dayLine = `${dayName}: ${day.present} present, ${day.late} late, ${day.absent} absent, ${day.leave} leave`;
+    if (staffCount > 0 && info.day === todayDate) {
+      dayLine = dayLine + ` (${day.total} of ${staffCount} staff marked)`;
+    }
+  }
+  return `<div class=tile data-go=staffatt tabindex=0 role=link><b>${bigNumber}</b><span>${title}<br>${dayLine}</span></div>`;
+}
+
 async function dash(){
  const [pt,ap,fe,lg,sa,st]=await Promise.all(["patients","appointments","fees","ledger","staffatt","staff"].map(load));
  const mo=today().slice(0,7),E=money(fe,lg),S=(m,t)=>E.filter(e=>e.m===m&&e.t===t).reduce((a,e)=>a+e.amt,0),income=m=>S(m,"i"),exp=m=>S(m,"e");
@@ -259,9 +341,7 @@ async function dash(){
  const mx=Math.max(1,...ms.map(m=>Math.max(income(m),exp(m))));
  const fin=can("fees")||can("ledger");
  const ym=o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},cur=ym(0),prev=ym(-1);
- const sp=L=>{const P=L.filter(a=>a.status==="Present").length,Lt=L.filter(a=>a.status==="Late").length,Ab=L.filter(a=>a.status==="Absent").length,Lv=L.filter(a=>a.status==="Leave").length,T=P+Lt+Ab+Lv;return{P,Lt,Ab,Lv,T,p:T?Math.round(100*(P+Lt)/T):null}};
- const staffTile=()=>{const d=sp(sa.filter(a=>a.date===today())),mo2=sp(sa.filter(a=>mk(a.date)===cur)),N=(st||[]).filter(x=>x.status!=="Left").length;
-  return `<div class=tile data-go=staffatt tabindex=0 role=link><b>${d.p===null?"–":d.p+"%"}</b><span>Staff attendance · today<br>${d.T?`${d.P} present, ${d.Lt} late, ${d.Ab} absent, ${d.Lv} leave`:"Not marked yet today"}${N&&d.T?` (${d.T} of ${N} staff marked)`:""}<br>${mon(cur)}: ${mo2.p===null?"–":mo2.p+"%"}</span></div>`};
+ const staffTile=()=>staffTileHtml(staffCardInfo(sa,cur,today()),(st||[]).filter(x=>x.status!=="Left").length,cur,today());
  const finTiles=m=>`<div class="tile p"><b>${PKR(income(m))}</b><span>Income · ${mon(m)}</span></div><div class="tile n"><b>${PKR(exp(m))}</b><span>Expenses · ${mon(m)}</span></div><div class=tile><b>${PKR(income(m)-exp(m))}</b><span>Net · ${mon(m)}</span></div>`;
  $("#main").innerHTML=`<div class=bar><h2>Dashboard</h2></div><div class=tiles>
  <div class=tile><b>${pt.filter(p=>p.status==="Active").length}</b><span>Active clients</span></div>
