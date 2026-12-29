@@ -46,6 +46,13 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .loading{padding:60px 0;text-align:center;color:var(--mut)}.loadscreen{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .spinner{width:34px;height:34px;margin:0 auto 12px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.sk{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#e3ecee 25%,#f1f6f7 50%,#e3ecee 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sk-title{width:260px;height:26px}.sk-btn{width:90px;height:38px;border-radius:8px}
+.sk-tools{display:flex;gap:10px;margin-bottom:16px}.sk-search{flex:1;max-width:340px;height:38px;border-radius:8px}
+.sk-table{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 16px}.sk-row{display:grid;grid-template-columns:1fr 2fr 3fr 2fr 1fr;gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}.sk-row:last-child{border-bottom:0}
+.sk-s{width:60%}.sk-m{width:80%}.sk-l{width:90%}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 @media(prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}#busybar::before{animation-duration:3s}}
 .pwbox{position:relative}.pwbox input{padding-right:44px}.pwbox .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;padding:6px;background:none;border:0;box-shadow:none;color:var(--mut);cursor:pointer;display:flex}.pwbox .eye .icon{width:18px;height:18px}
 .remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}.remember input{width:auto}
@@ -138,6 +145,16 @@ const createUserWithEmailAndPassword = (...args) => withBusy(rawCreateUser(...ar
 // A spinner with a short message. Used for the whole page and for the main area.
 function loadingHtml(message) {
   return `<div class="loading" role=status><div class=spinner></div>${esc(message)}</div>`;
+}
+
+// Grey placeholder shapes that look like a page (heading, buttons, search, table rows).
+// Shown in the page area while the data is on its way, instead of a blank page.
+function skeletonHtml() {
+  let rows = "";
+  for (let i = 0; i < 8; i++) {
+    rows = rows + `<div class=sk-row><span class="sk sk-s"></span><span class="sk sk-m"></span><span class="sk sk-l"></span><span class="sk sk-m"></span><span class="sk sk-s"></span></div>`;
+  }
+  return `<div class=skeleton role=status aria-label="Loading"><div class=sk-head><span class="sk sk-title"></span><span class="sk sk-btn"></span></div><div class=sk-tools><span class="sk sk-search"></span><span class="sk sk-btn"></span><span class="sk sk-btn"></span></div><div class=sk-table>${rows}</div></div>`;
 }
 
 function loadingScreenHtml(message) {
@@ -345,7 +362,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.close
 async function go(skip){
  const m=location.hash.slice(1)||"dashboard";if(!can(m))return location.hash="dashboard";
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m||(isStaffPage(m)&&isStaffPage(a.dataset.m))));
- if(!names().every(c=>READY[c]))$("#main").innerHTML=loadingHtml("Loading…");
+ if(!names().every(c=>READY[c]))$("#main").innerHTML=skeletonHtml();
  await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));showStaffTabs(m);if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
 
 /* ---------- dashboard ---------- */
