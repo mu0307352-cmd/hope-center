@@ -287,7 +287,8 @@ function askPrintOptions(title, buttonText, months) {
 // The small notes printed at the top of a report.
 function topNotesHtml() {
   const basisNames = { month: "fee month", date: "fee date", sub: "received date" };
-  return `<p style="color:#555;font-size:13px">Fees counted by: <b>${basisNames[BASIS]}</b></p>`;
+  const printedAt = today() + " " + new Date().toTimeString().slice(0, 5);
+  return `<p style="color:#555;font-size:13px">Printed on: <b>${printedAt}</b><br>Fees counted by: <b>${basisNames[BASIS]}</b></p>`;
 }
 
 async function reports(){

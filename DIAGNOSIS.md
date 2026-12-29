@@ -183,11 +183,11 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Where | Reports print, `reports()` in `public/index.html` |
 | Impact | An old and a new printout look the same, so nobody can tell which one is current |
 | Root cause | The print page only has the report title and the clinic header |
-| Fix | Planned: "Printed on <date and time>" at the top |
-| Code | To do |
+| Fix | "Printed on <date and time>" at the top of the print |
+| Code | `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet |
-| Status | Open |
+| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-004: The Date column is confusing for fees
