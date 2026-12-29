@@ -383,6 +383,23 @@ async function dash(){
  ${staffChartHtml(sa,ms)}`}
 
 /* ---------- generic module ---------- */
+// ---------- Pop-up windows (one place for all of them) ----------
+// Make an empty pop-up. width is optional, for example "min(780px,96vw)".
+function newDialog(width) {
+  const dialog = document.createElement("dialog");
+  if (width) {
+    dialog.style.width = width;
+  }
+  return dialog;
+}
+
+// Show a pop-up that was filled with HTML. The button with id c is its Cancel button.
+function showDialog(dialog) {
+  document.body.appendChild(dialog);
+  dialog.showModal();
+  dialog.querySelector("#c").onclick = () => dialog.remove();
+}
+
 // ---------- Lists: choose which columns to show ----------
 // The columns a person hid are remembered in this browser, separately for each list.
 function hiddenColumnsOf(moduleName) {
@@ -762,10 +779,10 @@ async function crud(m,host=$("#main")){
  if($("#ast"))$("#ast").onchange=e=>{AS=e.target.value;draw($("#q").value)};
  wireColumnPicker(m,async()=>{const q=$("#q").value;await crud(m,host);$("#q").value=q;$("#q").dispatchEvent(new Event("input"))});
  if($("#pts"))$("#pts").onclick=e=>{const b=e.target.closest("button");if(b){PS=b.dataset.s;tabs();draw($("#q").value)}};
- const edit=rec=>{const d=document.createElement("dialog");
+ const edit=rec=>{const d=newDialog();
   d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}<div class=fields>${cf.f.map(([k,l,t,rq,o])=>fieldBox(k,t,`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${rec?.[k]===x||rec?.[k]&&nk(rec[k])===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):""))}">`))).join("")}</div>
   <p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Save</button></div>`;
-  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  showDialog(d);
   const st=d.querySelector("#f_status");if(m==="patients"&&st){const sh=()=>{const on=!!st.value&&st.value!=="Active";d.querySelector("#l_reason").hidden=!on;d.querySelector("#f_reason").hidden=!on};st.onchange=sh;sh()}
   const ct=d.querySelector("#ct");if(ct)ct.onchange=()=>{const n=ct.value==="New client";d.querySelector("#nw").hidden=!n;d.querySelector("#l_patient").hidden=n;d.querySelector("#f_patient").hidden=n};
   d.querySelector("#sv").onclick=async()=>{const o={},E=d.querySelector("#er"),isNew=!rec&&d.querySelector("#ct")?.value==="New client";
@@ -786,10 +803,10 @@ async function crud(m,host=$("#main")){
   if(a==="dl"&&confirm("Delete this record permanently?")){await deleteDoc(doc(db,col,r.id));delete CACHE[col];go()}
   if(a==="rc")printDoc("Receipt / Invoice "+r.receipt,`<table><tr><td>Receipt no.</td><td>${esc(r.receipt)}</td></tr><tr><td>Date</td><td>${esc(r.date)}</td></tr><tr><td>Due date</td><td>${esc(r.due)}</td></tr><tr><td>Submission date</td><td>${esc(r.sub)}</td></tr><tr><td>Fee for month</td><td>${esc(r.month?mon(r.month):"")}</td></tr><tr><td>Client</td><td>${esc(r.patient_n)}</td></tr><tr><td>For</td><td>${esc(r.type)} ${esc(r.note)}</td></tr><tr><td>Paid by</td><td>${esc(r.method)}</td></tr><tr><td><b>Amount received</b></td><td><b>${PKR(r.amount)}</b></td></tr></table><p style="margin-top:50px">Signature: ____________</p>`);
   if(a==="hs"){const F=(await load("fees")).filter(x=>x.patient===r.id).sort((a,b)=>String(b.month||String(b.date).slice(0,7)).localeCompare(String(a.month||String(a.date).slice(0,7))));
-   const st=x=>x.sub?"Paid":late(x)?"Overdue":x.due?"Pending":"Recorded",sum=L=>L.reduce((a,x)=>a+Number(x.amount||0),0),d=document.createElement("dialog");d.style.width="min(780px,96vw)";
+   const st=x=>x.sub?"Paid":late(x)?"Overdue":x.due?"Pending":"Recorded",sum=L=>L.reduce((a,x)=>a+Number(x.amount||0),0),d=newDialog("min(780px,96vw)");
    const tbl=`<div class=wrap><table><thead><tr><th>Month</th><th>Fee type</th><th>Amount</th><th>Due date</th><th>Submission date</th><th>Status</th></tr></thead><tbody>${F.map(x=>`<tr><td>${esc(mon(x.month||String(x.date).slice(0,7)))}</td><td>${esc(x.type)}</td><td>${PKR(x.amount)}</td><td>${esc(x.due)}</td><td>${esc(x.sub)}</td><td>${st(x)}</td></tr>`).join("")||"<tr><td colspan=6>No fee records yet.</td></tr>"}</tbody></table></div>`;
    d.innerHTML=`<h3 style="margin-top:0">Fee history: ${esc(r.name)}</h3>${tbl}<p><b>Total recorded: ${PKR(sum(F))}</b> &nbsp; Overdue: ${PKR(sum(F.filter(late)))}</p><div class=row><button class=g id=pr2>Print</button><button id=c>Close</button></div>`;
-   document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),tbl)}
+   showDialog(d);d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),tbl)}
   if(a==="pr"){const L=rows.filter(x=>x.patient===r.patient).sort((a,b)=>a.date.localeCompare(b.date));
    printDoc("Progress report: "+esc(r.patient_n),`<table><tr><th>Date</th><th>Goal</th><th>Activities</th><th>Score</th><th>Notes</th></tr>${L.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.goal)}</td><td>${esc(x.activity)}</td><td>${esc(x.score)}/100</td><td>${esc(x.notes)}</td></tr>`).join("")}</table>`)}}}
 
@@ -818,9 +835,9 @@ async function reports(){
   tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=${shownColumns("reports",RCOLS).length+1}><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
  $("#pr").onclick=()=>printDoc("Monthly financial report",$(".wrap").innerHTML);
- $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);
+ $("#dw").onclick=()=>{const d=newDialog(),nm=m=>m==="No date"?m:mon(m);
   d.innerHTML=`<h3 style="margin-top:0">Download report (opens in Excel)</h3><label>Which month?</label><select id=dm><option value="*">All months</option>${ms.map(m=>`<option value="${esc(m)}">${esc(nm(m))}</option>`).join("")}</select><p style="color:var(--mut);font-size:13px">The file has every income and expense record of the month, with that month's total income, total expenses and net at the end.</p><div class=row><button class=g id=c>Cancel</button><button id=go>Download</button></div>`;
-  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  showDialog(d);
   d.querySelector("#go").onclick=()=>{const v=d.querySelector("#dm").value,out=[["Month","Date","Type","Source","Client","Details","Amount"].map(q).join(",")];
    (v==="*"?ms:[v]).forEach(m=>{const R=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=R.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=R.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
     R.forEach(x=>out.push([nm(m),x.d,x.t==="i"?"Income":"Expense",x.src,x.who,x.what,x.amt].map(q).join(",")));
@@ -839,9 +856,9 @@ async function users(){
  wireColumnPicker("users",users);
  $("#bk").onclick=async()=>{const all={};for(const c of ["users","patients","appointments","fees","ledger","staff","progress"])all[c]=await fetchC(c);dl(`hope-backup-${today()}.json`,"application/json",JSON.stringify(all,null,1))};
  $("tbody").onclick=async e=>{const b=e.target.closest("button");if(b&&confirm("Remove this user's access?")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
- $("#add").onclick=()=>{const d=document.createElement("dialog");
+ $("#add").onclick=()=>{const d=newDialog();
   d.innerHTML=`<h3 style="margin-top:0">Add user</h3><label>Name</label><input id=n><label>Email</label><input id=e type=email><label>Temporary password (min 6)</label><input id=p><label>Role</label><select id=r>${Object.keys(PERM).map(r=>`<option>${r}</option>`)}</select><p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Create user</button></div>`;
-  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  showDialog(d);
   d.querySelector("#sv").onclick=async()=>{try{const a2=getAuth(initializeApp(cfg,"s"+Date.now())),cr=await createUserWithEmailAndPassword(a2,d.querySelector("#e").value.trim(),d.querySelector("#p").value);
    await setDoc(doc(db,"users",cr.user.uid),{name:d.querySelector("#n").value,email:d.querySelector("#e").value.trim(),role:d.querySelector("#r").value,createdAt:new Date().toISOString()});await signOut(a2);delete CACHE.users;d.remove();go()}catch(x){d.querySelector("#er").textContent="Could not create user: check email and password."}}}}
 </script></body>
