@@ -391,6 +391,15 @@ function pageHeaderHtml(title, actionsHtml) {
   return `<div class=pagehead><h2>${title}</h2><div class=headactions>${actionsHtml}</div></div>`;
 }
 
+// The heading of a list. Accounts draws its own heading and Add button (host is #sub),
+// so the list inside it gets none.
+function listHeaderHtml(host, title, addButtonHtml) {
+  if (host.id === "sub") {
+    return "";
+  }
+  return pageHeaderHtml(title, addButtonHtml);
+}
+
 // The line under the heading for search, filters and Show / hide.
 function toolsHtml(contentHtml) {
   return `<div class="bar tools">${contentHtml}</div>`;
@@ -778,7 +787,7 @@ async function crud(m,host=$("#main")){
  const draw=(q,keepPage)=>{if(!keepPage)PAGE=1;const sf=m==="patients"?PS:"",L=rows.filter(r=>passesMonthFilter(m,r)&&passesAttendanceFilter(m,r)&&(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
   if($("#tot")&&(m==="fees"||cf.col==="ledger")){$("#tot").innerHTML=DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:""}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
   const SHOWN=rowsOfThisPage(m,L,m==="fees"||cf.col==="ledger"),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${pageOffset()+i+1}</td>`:""}${COLS.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id} title="Edit" aria-label="Edit">${iconHtml("edit")}</button> <button class="s d" data-a=dl data-i=${r.id} title="Delete" aria-label="Delete">${iconHtml("trash")}</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length,m)};
- host.innerHTML=`${pageHeaderHtml(cf.t,w?`<button id=add>Add</button>`:"")}${toolsHtml(`<input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${attendanceFiltersHtml(m,rows)}${m==="fees"?basisSel():""}${columnPickerHtml(m,cf.cols,lbl)}`)}${m==="patients"?`<div class=bar id=pts></div>`:""}
+ host.innerHTML=`${listHeaderHtml(host,cf.t,w?`<button id=add>Add</button>`:"")}${toolsHtml(`<input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${attendanceFiltersHtml(m,rows)}${m==="fees"?basisSel():""}${columnPickerHtml(m,cf.cols,lbl)}`)}${m==="patients"?`<div class=bar id=pts></div>`:""}
  <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${COLS.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${pagerSlotHtml()}${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
  const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
   if(cn("Not set"))T.push(["Not set","Status not set"]);else if(PS==="Not set")PS="Active";
@@ -827,7 +836,9 @@ async function crud(m,host=$("#main")){
 let ACC="assess",PS="Active",FP=false,FM="",AM="",AD="",AS="",PAGE=1;
 const PAGE_SIZE=10; // rows on one page of the Fees list
 async function acct(){
- $("#main").innerHTML=`<div class=bar><h2>Accounts</h2><button id=ta class="${ACC==="assess"?"":"g"}">Income</button><button id=te class="${ACC==="expense"?"":"g"}">Expense</button></div><div id=sub></div>`;
+ let addButton="";
+ if(can(M[ACC].perm||ACC,true)){addButton=`<button id=add>Add</button>`}
+ $("#main").innerHTML=`${pageHeaderHtml("Accounts",addButton)}<div class=bar><button id=ta class="${ACC==="assess"?"":"g"}">Income</button><button id=te class="${ACC==="expense"?"":"g"}">Expense</button></div><div id=sub></div>`;
  $("#ta").onclick=()=>{ACC="assess";acct()};$("#te").onclick=()=>{ACC="expense";acct()};
  await crud(ACC,$("#sub"))}
 
