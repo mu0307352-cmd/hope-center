@@ -59,15 +59,13 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .loginpage{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
 .brandside{position:relative;overflow:hidden;color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,var(--pri2),var(--pri))}
 .brandside::before,.brandside::after{content:"";position:absolute;border-radius:50%;background:#ffffff14}.brandside::before{width:420px;height:420px;right:-140px;top:-120px}.brandside::after{width:300px;height:300px;left:-100px;bottom:-110px}
-.brandside>*{position:relative}.logotile{width:84px;height:84px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #0003;margin-bottom:24px;animation:floaty 4s ease-in-out infinite}.logotile img{width:60px;height:60px;object-fit:contain}
+.brandside>*{position:relative}.logotile{width:84px;height:84px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #0003;margin-bottom:24px;}.logotile img{width:60px;height:60px;object-fit:contain}
 .brandside h1{margin:0 0 10px;font-size:34px;line-height:1.15}.tagline{margin:0;font-size:18px;opacity:.9}
-.waves{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:36px}.waves span{width:9px;height:100%;border-radius:6px;background:#ffffffd9;transform-origin:bottom;animation:wave 1.3s ease-in-out infinite}
-@keyframes wave{0%,100%{transform:scaleY(.15)}50%{transform:scaleY(1)}}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.features{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:12px}.features li{display:flex;align-items:center;gap:10px;font-size:16px}.features .tick{width:24px;height:24px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center}.features svg{width:14px;height:14px}
 .formside{display:flex;align-items:center;justify-content:center;padding:32px;background:var(--bg)}
 #login{width:100%;max-width:380px;background:#fff;padding:32px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 40px #17303b14}
 #login h2{margin:0 0 4px;font-size:26px}#login label{display:block;margin:14px 0 4px;font-size:13px;color:var(--mut)}#login .remember{display:flex;margin-top:14px;color:var(--ink)}.hint{margin:0;color:var(--mut);font-size:14px}
-@media(max-width:760px){.loginpage{grid-template-columns:1fr}.brandside{padding:28px 24px}.brandside h1{font-size:24px}.waves{height:48px;margin-top:20px}.logotile{width:60px;height:60px;margin-bottom:14px}.logotile img{width:42px;height:42px}.formside{padding:20px 16px}}
-@media(prefers-reduced-motion:reduce){.waves span,.logotile{animation:none}.waves span{transform:scaleY(.6)}}
+@media(max-width:760px){.loginpage{grid-template-columns:1fr}.brandside{padding:28px 24px}.brandside h1{font-size:24px}.features{margin-top:16px;gap:8px;font-size:14px}.logotile{width:60px;height:60px;margin-bottom:14px}.logotile img{width:42px;height:42px}.formside{padding:20px 16px}}
 .err{color:var(--warn);min-height:20px}.pill{padding:2px 9px;border-radius:99px;background:#e6eef0;font-size:12px}
 .pill.Attended,.pill.Active,.pill.Present{background:#d6f0e3}.pill.Absent,.pill.Cancelled{background:#fbdcd4}
 @media(max-width:760px){.fields{grid-template-columns:1fr 1fr}#navtoggle.brand{display:none}.app.slim .label{display:inline}.app.slim nav a{padding:9px 12px}.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
@@ -245,20 +243,20 @@ function greetingText() {
   return "Good evening";
 }
 
-// Moving sound-wave bars (like a sound meter). Fits a speech and hearing center.
-function soundWavesHtml(count) {
-  let bars = "";
-  for (let i = 0; i < count; i++) {
-    const delay = (i * 0.13).toFixed(2);
-    bars = bars + `<span style="animation-delay:-${delay}s"></span>`;
+// Small list of what is inside the ERP (a quick preview, no movement).
+function featureListHtml() {
+  const items = ["Clients and appointments", "Fees, receipts and reports", "Staff attendance"];
+  let rows = "";
+  for (const item of items) {
+    rows = rows + `<li><span class=tick>${iconHtml("check")}</span>${item}</li>`;
   }
-  return `<div class=waves aria-hidden="true">${bars}</div>`;
+  return `<ul class=features>${rows}</ul>`;
 }
 
 // The coloured left side of the sign in page.
 function loginBrandHtml() {
   return `<div class=brandside><div class=logotile><img src="logo.png" alt=""></div>
-<h1>Hope Speech-Hearing Center</h1><p class=tagline>Every voice deserves to be heard.</p>${soundWavesHtml(15)}</div>`;
+<h1>Hope Speech-Hearing Center</h1><p class=tagline>Every voice deserves to be heard.</p>${featureListHtml()}</div>`;
 }
 
 // The sign in form (right side). msg is an error or notice to show.
@@ -327,6 +325,7 @@ const ICONS = {
   columns: '<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/>',
   eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
   menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
 };
 
