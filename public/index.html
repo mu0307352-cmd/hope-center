@@ -40,6 +40,13 @@ th{background:#eaf1f3;font-size:13px}tr:last-child td{border:0}
 dialog{border:0;border-radius:12px;padding:20px;width:min(780px,94vw);box-shadow:0 20px 60px #0004}
 .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}.fld.wide{grid-column:1/-1}
 dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#busybar{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}#busybar.on{opacity:1}
+#busybar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--pri);animation:busymove 1.1s ease-in-out infinite}
+@keyframes busymove{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.loading{padding:60px 0;text-align:center;color:var(--mut)}.loadscreen{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spinner{width:34px;height:34px;margin:0 auto 12px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}#busybar::before{animation-duration:3s}}
 .pwbox{position:relative}.pwbox input{padding-right:44px}.pwbox .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;padding:6px;background:none;border:0;box-shadow:none;color:var(--mut);cursor:pointer;display:flex}.pwbox .eye .icon{width:18px;height:18px}
 .remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}.remember input{width:auto}
 #login{max-width:340px;margin:12vh auto;background:#fff;padding:26px;border-radius:12px;border:1px solid var(--line)}
@@ -58,11 +65,12 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .pend td{background:#fdecea;color:#b42318}
 .det td{background:#f7fafb;white-space:normal}tfoot td{background:#eaf1f3}
 </style></head><body>
-<div id="root"></div>
+<div id="busybar"></div>
+<div id="root"><div class="loading loadscreen" role=status><div class=spinner></div>Loading Hope ERP…</div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword as rawSignIn,signOut,onAuthStateChanged,createUserWithEmailAndPassword as rawCreateUser,setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc as rawGetDoc,getDocs as rawGetDocs,setDoc as rawSetDoc,addDoc as rawAddDoc,deleteDoc as rawDeleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* 1) PASTE YOUR FIREBASE CONFIG HERE (Firebase Console > Project settings > Your apps) */
 const cfg={apiKey:"AIzaSyDan1cG7EAeXdYt5EbKg1hQIPeLa16BubA",authDomain:"hope-speech-hearing-center.firebaseapp.com",projectId:"hope-speech-hearing-center",storageBucket:"hope-speech-hearing-center.firebasestorage.app",messagingSenderId:"158039736072",appId:"1:158039736072:web:ddd7fd8bfccbb7e6be76bd"};
@@ -89,6 +97,52 @@ const PERM={admin:"*",
  intern:{dashboard:"r",patients:"r",appointments:"r",progress:"w"}};
 
 const $=s=>document.querySelector(s),root=$("#root");
+
+// ---------- Busy indicator ----------
+// A thin moving bar at the top of the page while the app waits for the network.
+let BUSY = 0;
+
+function showBusyBar() {
+  const bar = $("#busybar");
+  if (!bar) {
+    return;
+  }
+  if (BUSY > 0) {
+    bar.classList.add("on");
+  } else {
+    bar.classList.remove("on");
+  }
+}
+
+// Wrap any promise: the bar shows until it finishes, whether it works or fails.
+function withBusy(promise) {
+  BUSY = BUSY + 1;
+  showBusyBar();
+  const finished = () => {
+    BUSY = BUSY - 1;
+    showBusyBar();
+  };
+  promise.then(finished, finished);
+  return promise;
+}
+
+// Every call that talks to Firebase goes through withBusy, so the bar works everywhere.
+const getDoc = (...args) => withBusy(rawGetDoc(...args));
+const getDocs = (...args) => withBusy(rawGetDocs(...args));
+const setDoc = (...args) => withBusy(rawSetDoc(...args));
+const addDoc = (...args) => withBusy(rawAddDoc(...args));
+const deleteDoc = (...args) => withBusy(rawDeleteDoc(...args));
+const signInWithEmailAndPassword = (...args) => withBusy(rawSignIn(...args));
+const createUserWithEmailAndPassword = (...args) => withBusy(rawCreateUser(...args));
+
+// A spinner with a short message. Used for the whole page and for the main area.
+function loadingHtml(message) {
+  return `<div class="loading" role=status><div class=spinner></div>${esc(message)}</div>`;
+}
+
+function loadingScreenHtml(message) {
+  return `<div class="loading loadscreen" role=status><div class=spinner></div>${esc(message)}</div>`;
+}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const PKR=n=>"Rs "+Number(n||0).toLocaleString();
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -98,7 +152,9 @@ const can=(m,w)=>{if(m==="users")return me.role==="admin";const p=PERM[me.role];
 /* speed: data is kept in memory, tabs open instantly; stale data (>60s) refreshes quietly in the background */
 const CACHE={},CT={},CS=["patients","appointments","fees","ledger","staff","staffatt","progress"];
 const fetchC=async c=>{try{return (await getDocs(collection(db,c))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return []}};
-const load=c=>CACHE[c]??=(CT[c]=Date.now(),fetchC(c));
+// READY[c] is true once the list c has really arrived (used to show the Loading spinner).
+const READY={};
+const load=c=>CACHE[c]??=(CT[c]=Date.now(),READY[c]=false,fetchC(c).then(rows=>{READY[c]=true;return rows}));
 const names=()=>me.role==="admin"?[...CS,"users"]:CS;
 const preload=()=>Promise.all(names().map(load));
 async function refresh(){let ch=false;await Promise.all(names().filter(c=>Date.now()-(CT[c]||0)>60000).map(async c=>{CT[c]=Date.now();const n=await fetchC(c),o=await CACHE[c];if(JSON.stringify(n)!==JSON.stringify(o)){CACHE[c]=Promise.resolve(n);ch=true}}));return ch}
@@ -154,11 +210,12 @@ function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0
 <label class=remember><input type=checkbox id=rm checked> Remember me</label>
 <p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button></div>`;
  wirePasswordEye("pw");
- const go=async()=>{try{await setPersistence(auth,persistenceFor($("#rm").checked));await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password."}};
+ const go=async()=>{$("#go").disabled=true;$("#go").textContent="Signing in…";try{await setPersistence(auth,persistenceFor($("#rm").checked));await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password.";$("#go").disabled=false;$("#go").textContent="Sign in"}};
  $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()}}
 
 onAuthStateChanged(auth,async u=>{
  if(!u){me=null;for(const k in CACHE)delete CACHE[k];return loginView()}
+ root.innerHTML=loadingScreenHtml("Loading your data…");
  const s=await getDoc(doc(db,"users",u.uid));
  if(!s.exists()||!PERM[s.data().role]){await signOut(auth);return loginView("This account has no access. Ask the administrator.")}
  me={uid:u.uid,...s.data()};shell();preload();go()});
@@ -288,7 +345,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.close
 async function go(skip){
  const m=location.hash.slice(1)||"dashboard";if(!can(m))return location.hash="dashboard";
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m||(isStaffPage(m)&&isStaffPage(a.dataset.m))));
- if(!names().every(c=>CACHE[c]))$("#main").innerHTML="Loading…";
+ if(!names().every(c=>READY[c]))$("#main").innerHTML=loadingHtml("Loading…");
  await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));showStaffTabs(m);if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
 
 /* ---------- dashboard ---------- */
