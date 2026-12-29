@@ -46,7 +46,8 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .tot{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;text-align:right}
 .tile[data-go]{cursor:pointer}.tile[data-go]:hover{box-shadow:0 2px 10px #0002}
 .mh td{background:#0e7c86;color:#fff;font-weight:700}.ms td{background:#eaf1f3}.tot:empty{display:none}
-.colpick{position:relative}.colpick summary{list-style:none;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}
+.colpick{position:relative}.colpick summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}
+.colpick summary::-webkit-details-marker{display:none}.colpick summary .icon{width:16px;height:16px;margin:0}
 .colbox{position:absolute;right:0;z-index:5;margin-top:6px;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 10px 30px #0002}
 .colrow{display:flex;align-items:center;gap:8px;padding:4px 2px;white-space:nowrap}.colbox input{width:auto}.colbox button{width:100%;margin-top:8px}
 .pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:14px 0}.pager:empty{display:none}
@@ -161,6 +162,7 @@ const ICONS = {
   signout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   edit: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
   trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  columns: '<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/>',
   menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
 };
 
@@ -444,7 +446,7 @@ function columnPickerHtml(moduleName, columns, nameOf) {
     }
     boxes = boxes + `<label class=colrow><input type=checkbox data-key="${esc(key)}"${checked}${locked}> ${esc(nameOf(key))}</label>`;
   }
-  return `<details id=colpick class=colpick><summary>Columns</summary><div class=colbox>${boxes}<button class=g id=colall type=button>Show all</button></div></details>`;
+  return `<details id=colpick class=colpick><summary>${iconHtml("columns")}<span>Show / hide</span></summary><div class=colbox>${boxes}<button class=g id=colall type=button>Show all</button></div></details>`;
 }
 
 // ---------- Fees list: shorter column names ----------
