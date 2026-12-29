@@ -246,7 +246,7 @@ function monthReportHtml(month, records) {
       <td>${esc(record.who)}</td><td>${esc(record.what)}</td><td>${PKR(record.amt)}</td></tr>`;
   }
   return `<h2>${esc(monthName(month))}</h2>
-    <table><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead>
+    <table><thead><tr><th>#</th><th>Received / paid on</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead>
     <tbody>${rows}</tbody></table>
     <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p>`;
 }
@@ -288,7 +288,7 @@ function askPrintOptions(title, buttonText, months) {
 function topNotesHtml() {
   const basisNames = { month: "fee month", date: "fee date", sub: "received date" };
   const printedAt = today() + " " + new Date().toTimeString().slice(0, 5);
-  return `<p style="color:#555;font-size:13px">Printed on: <b>${printedAt}</b><br>Fees counted by: <b>${basisNames[BASIS]}</b></p>`;
+  return `<p style="color:#555;font-size:13px">The month of a fee follows the setting below, so its date can be in another month. Dates are the day the money was received or paid.<br>Printed on: <b>${printedAt}</b><br>Fees counted by: <b>${basisNames[BASIS]}</b></p>`;
 }
 
 async function reports(){

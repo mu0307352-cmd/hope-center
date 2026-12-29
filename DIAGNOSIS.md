@@ -200,11 +200,11 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Where | Reports print, `monthReportHtml()` and `money()` |
 | Impact | A fee for December that was received in January is listed under December but shows a January date. It looks like a mistake to an accountant |
 | Root cause | The month comes from the setting, but the date shown is always the day the money was received (or the expense date) |
-| Fix | Planned: rename the column to "Received / paid on" and add one sentence explaining it |
-| Code | To do |
+| Fix | Column renamed "Received / paid on", and a one-line explanation at the top of the print |
+| Code | `monthReportHtml`, `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Not yet |
-| Status | Open |
+| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
 ## Incident INC-005: No grand total when all months are printed
