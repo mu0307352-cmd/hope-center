@@ -169,7 +169,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A line at the top of the print: "Fees counted by: fee month" (or fee date, or received date) |
 | Code | `topNotesHtml`, the `#pr` button in `reports()` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
@@ -186,7 +186,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | "Printed on <date and time>" at the top of the print |
 | Code | `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
@@ -203,7 +203,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | Column renamed "Received / paid on", and a one-line explanation at the top of the print |
 | Code | `monthReportHtml`, `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
@@ -220,7 +220,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A "Grand total" (income, expenses, net) at the end when more than one month is printed |
 | Code | `grandTotalHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
@@ -237,7 +237,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | Each month is wrapped in its own block, and every month after the first starts on a new page |
 | Code | `monthReportHtml`, `topNotesHtml` |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
@@ -254,7 +254,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A line at the end: how many fees are pending and the amount, marked as not counted as income |
 | Code | `pendingHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
@@ -271,7 +271,7 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Fix | A red warning at the top of the print when possible duplicate fees exist (same rule as the Fees screen) |
 | Code | `duplicateFees`, `duplicateWarningHtml`, the `#pr` button |
 | Branch | `diagnosis/print-issue` |
-| Tested | Code checked for syntax at commit (29 Dec 2026). Browser test of all print follow-ups together is recorded in INC-001 |
+| Tested | 29 Dec 2026 on a test copy with a fake database (one fee entered twice, one pending fee, two months): works. Still needs the owner's own test and a real Chrome print preview |
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
