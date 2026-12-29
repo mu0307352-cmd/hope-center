@@ -232,7 +232,9 @@ function monthReportHtml(month, records) {
   let income = 0;
   let expenses = 0;
   let rows = "";
+  let serialNumber = 0;
   for (const record of records) {
+    serialNumber = serialNumber + 1;
     let typeLabel = "Income";
     if (record.t === "e") {
       typeLabel = "Expense";
@@ -240,17 +242,19 @@ function monthReportHtml(month, records) {
     } else {
       income = income + record.amt;
     }
-    rows = rows + `<tr><td>${esc(record.d)}</td><td>${typeLabel}</td><td>${esc(record.src)}</td>
+    rows = rows + `<tr><td>${serialNumber}</td><td>${esc(record.d)}</td><td>${typeLabel}</td><td>${esc(record.src)}</td>
       <td>${esc(record.who)}</td><td>${esc(record.what)}</td><td>${PKR(record.amt)}</td></tr>`;
   }
   return `<h2>${esc(monthName(month))}</h2>
-    <table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead>
+    <table><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead>
     <tbody>${rows}</tbody></table>
     <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p>`;
 }
 
-// Asks "which month?". It answers with "*" (all months), a month, or null (cancelled).
-function askMonth(title, buttonText, months) {
+// Asks "which month?" and "which order?".
+// It answers { month, order } or null (cancelled).
+// month is "*" (all months) or one month. order is "asc" (oldest first) or "desc" (newest first).
+function askPrintOptions(title, buttonText, months) {
   return new Promise((resolve) => {
     const box = document.createElement("dialog");
     let options = `<option value="*">All months</option>`;
@@ -259,6 +263,11 @@ function askMonth(title, buttonText, months) {
     }
     box.innerHTML = `<h3 style="margin-top:0">${esc(title)}</h3><label>Which month?</label>
       <select id=pick>${options}</select>
+      <label>Order</label>
+      <select id=order>
+        <option value="asc">Oldest first (ascending)</option>
+        <option value="desc">Newest first (descending)</option>
+      </select>
       <div class=row><button class=g id=no>Cancel</button><button id=yes>${esc(buttonText)}</button></div>`;
     document.body.appendChild(box);
     box.showModal();
@@ -266,7 +275,10 @@ function askMonth(title, buttonText, months) {
       box.remove();
       resolve(answer);
     };
-    box.querySelector("#yes").onclick = () => finish(box.querySelector("#pick").value);
+    box.querySelector("#yes").onclick = () => finish({
+      month: box.querySelector("#pick").value,
+      order: box.querySelector("#order").value,
+    });
     box.querySelector("#no").onclick = () => finish(null);
     box.addEventListener("cancel", () => finish(null));
   });
@@ -285,18 +297,25 @@ async function reports(){
   tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=5><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
  $("#pr").onclick = async () => {
-  const chosen = await askMonth("Print report", "Print", ms);
-  if (chosen === null) {
+  const choice = await askPrintOptions("Print report", "Print", ms);
+  if (choice === null) {
     return; // cancelled
   }
-  let months = [chosen];
-  if (chosen === "*") {
-    months = ms;
+  // The month list (ms) is newest first. For ascending order, flip it.
+  let months = [choice.month];
+  if (choice.month === "*") {
+    months = [...ms];
+    if (choice.order === "asc") {
+      months.reverse();
+    }
   }
   let html = "";
   for (const month of months) {
     const records = E.filter((record) => K(record) === month)
       .sort((a, b) => String(a.d).localeCompare(String(b.d)));
+    if (choice.order === "desc") {
+      records.reverse();
+    }
     html = html + monthReportHtml(month, records);
   }
   printDoc("Monthly financial report", html);
