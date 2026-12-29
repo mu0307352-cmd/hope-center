@@ -292,6 +292,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed and tested by the owner (29 Dec 2026). Resolved when deployed to live |
 | Prevention | Every number on a printout must follow the months chosen in the pop-up |
 
+## Incident INC-010: Live site and GitHub `main` were different
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-010 |
+| Detected | 29 Dec 2026, when the owner said a colleague had deployed his own work, and the live page was compared with `main` |
+| Where | The deploy process (`firebase deploy`), and `public/index.html` |
+| Impact | Live had changes that `main` did not have: a **Payment status** field (Paid / Unpaid), overdue rows in red and an "Overdue · N days" label, a changed `recd()` (the Payment status is checked first), and a logo path fix in `printDoc`. Deploying from `main` would have silently removed them |
+| Root cause | The colleague was new to branches and made many changes in a separate copy of the project, then deployed that copy straight to live. Nothing went to GitHub |
+| Fix | The live `index.html` was saved as its own commit (`54fea91`) on top of `main`, then merged into the print branch (`918cf02`). One clash in `printDoc` was fixed by keeping both the logo path change and the charset change |
+| Code | `public/index.html` (`printDoc` line) |
+| Branch | `diagnosis/print-issue` (pull request #2) |
+| Tested | 29 Dec 2026 on a fake database: Payment status shows on the Fees screen. A fee marked Unpaid is not counted as income and shows in the print's pending line. A Paid fee with no submission date counts as income. Old-style fees still work |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | 1. Deploy only from `main`, after a pull request. 2. Nobody deploys from a separate copy of the project. 3. Work on a branch, even for big changes. 4. Before any deploy, compare live with `main` |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
