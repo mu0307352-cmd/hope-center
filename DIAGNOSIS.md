@@ -275,6 +275,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
 | Prevention | Each print states what it counts and when it was printed |
 
+## Incident INC-009: Pending line in the print showed all months
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-009 |
+| Detected | 29 Dec 2026, found while checking INC-007 with the owner (a colleague had earlier fixed the same kind of problem: two months mixed in one total) |
+| Where | Reports print, pending line (`pendingHtml`, the `#pr` button) |
+| Impact | Printing only December still showed the pending fees of every month, so one month's paper mixed in other months |
+| Root cause | The pending line used the list of all pending fees (`pend`) without looking at which months were printed |
+| Fix | Pending fees are filtered by their **fee month** to the months being printed. Fee month is used, whatever the "Fees counted by" setting is, because a pending fee has no received date |
+| Code | `pendingMonth`, `pendingHtml`, the `#pr` button |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet (see the test note in the reply of 29 Dec 2026) |
+| Status | Fixed on branch `diagnosis/print-issue` (29 Dec 2026), not deployed |
+| Prevention | Every number on a printout must follow the months chosen in the pop-up |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 

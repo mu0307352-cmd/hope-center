@@ -308,9 +308,18 @@ function grandTotalHtml(allRecords) {
     <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p>`;
 }
 
+// The month a pending fee belongs to: its fee month. A pending fee has no received date yet.
+function pendingMonth(fee) {
+  const text = String(fee.month || fee.date || "").slice(0, 7);
+  if (text === "") {
+    return "No date";
+  }
+  return text;
+}
+
 // One line about fees that are still pending. They are NOT counted as income above.
 function pendingHtml(pendingFees, pendingAmount) {
-  return `<p style="color:#555;font-size:13px">Pending fees (all months, not counted as income): <b>${pendingFees.length}</b> fees, <b>${PKR(pendingAmount)}</b></p>`;
+  return `<p style="color:#555;font-size:13px">Pending fees (only for the months printed above, not counted as income): <b>${pendingFees.length}</b> fees, <b>${PKR(pendingAmount)}</b></p>`;
 }
 
 // Finds fees that look entered twice. Same rule as the Fees screen:
@@ -378,7 +387,12 @@ async function reports(){
   if (months.length > 1) {
     html = html + grandTotalHtml(printedRecords);
   }
-  html = html + pendingHtml(pend, pa);
+  const pendingShown = pend.filter((fee) => months.includes(pendingMonth(fee)));
+  let pendingAmount = 0;
+  for (const fee of pendingShown) {
+    pendingAmount = pendingAmount + amt(fee);
+  }
+  html = html + pendingHtml(pendingShown, pendingAmount);
   printDoc("Monthly financial report", html);
  };
  $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);
