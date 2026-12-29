@@ -735,21 +735,26 @@ function feeMonthKey(fee) {
 }
 
 // True when the row passes the month filter. Only the Fees list has this filter.
+// Which lists have the month filter: Fees and the Accounts lists (Income, Expense).
+function usesMonthFilter(moduleName) {
+  return moduleName === "fees" || M[moduleName].col === "ledger";
+}
+
 function passesMonthFilter(moduleName, row) {
-  if (moduleName !== "fees" || FM === "") {
+  if (!usesMonthFilter(moduleName) || FM === "") {
     return true;
   }
-  return feeMonthKey(row) === FM;
+  return monthKeyFor(moduleName, row) === FM;
 }
 
 // The month filter box: "All months" and every month that has a fee. Empty for other lists.
 function monthFilterHtml(moduleName, rows) {
-  if (moduleName !== "fees") {
+  if (!usesMonthFilter(moduleName)) {
     return "";
   }
   const months = [];
   for (const row of rows) {
-    const month = feeMonthKey(row);
+    const month = monthKeyFor(moduleName, row);
     if (!months.includes(month)) {
       months.push(month);
     }
