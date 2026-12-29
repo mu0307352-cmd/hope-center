@@ -93,7 +93,7 @@ const late=r=>!!(r.due&&!r.sub&&r.due<today());
 const mon=v=>{const [y,m]=String(v).split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"short",year:"numeric"})};
 const fmt=(r,k)=>k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.reason||"").slice(0,40))}${String(r.reason||"").length>40?"…":""}</span>`:k==="month"&&r.month?esc(mon(r.month)):k==="due"&&late(r)?`<span class="pill Absent">Overdue</span> ${esc(r.due)}`:k==="due"&&!recd(r)?`<span class="pill Absent">Pending</span> ${esc(r.due)}`:k==="kind"?esc(kindName(r.kind)):k==="amount"||k==="salary"?PKR(r[k]):k==="status"?`<span class="pill ${esc(r[k])}">${esc(r[k])}</span>`:esc(val(r,k));
 
-function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
+function printDoc(title,body){const w=open("","_blank");w.document.write(`<!doctype html><meta charset="utf-8"><title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
 
 /* ---------- login ---------- */
 function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center</h2>
@@ -218,6 +218,60 @@ async function acct(){
  await crud(ACC,$("#sub"))}
 
 /* ---------- reports ---------- */
+
+// A readable month name ("No date" stays as it is).
+function monthName(month) {
+  if (month === "No date") {
+    return month;
+  }
+  return mon(month);
+}
+
+// The HTML for ONE month: a table of every record, then the three totals.
+function monthReportHtml(month, records) {
+  let income = 0;
+  let expenses = 0;
+  let rows = "";
+  for (const record of records) {
+    let typeLabel = "Income";
+    if (record.t === "e") {
+      typeLabel = "Expense";
+      expenses = expenses + record.amt;
+    } else {
+      income = income + record.amt;
+    }
+    rows = rows + `<tr><td>${esc(record.d)}</td><td>${typeLabel}</td><td>${esc(record.src)}</td>
+      <td>${esc(record.who)}</td><td>${esc(record.what)}</td><td>${PKR(record.amt)}</td></tr>`;
+  }
+  return `<h2>${esc(monthName(month))}</h2>
+    <table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p>`;
+}
+
+// Asks "which month?". It answers with "*" (all months), a month, or null (cancelled).
+function askMonth(title, buttonText, months) {
+  return new Promise((resolve) => {
+    const box = document.createElement("dialog");
+    let options = `<option value="*">All months</option>`;
+    for (const month of months) {
+      options = options + `<option value="${esc(month)}">${esc(monthName(month))}</option>`;
+    }
+    box.innerHTML = `<h3 style="margin-top:0">${esc(title)}</h3><label>Which month?</label>
+      <select id=pick>${options}</select>
+      <div class=row><button class=g id=no>Cancel</button><button id=yes>${esc(buttonText)}</button></div>`;
+    document.body.appendChild(box);
+    box.showModal();
+    const finish = (answer) => {
+      box.remove();
+      resolve(answer);
+    };
+    box.querySelector("#yes").onclick = () => finish(box.querySelector("#pick").value);
+    box.querySelector("#no").onclick = () => finish(null);
+    box.addEventListener("cancel", () => finish(null));
+  });
+}
+
 async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
@@ -230,7 +284,23 @@ async function reports(){
   const m=b.dataset.m,L=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=L.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=L.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
   tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=5><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- $("#pr").onclick=()=>printDoc("Monthly financial report",$(".wrap").innerHTML);
+ $("#pr").onclick = async () => {
+  const chosen = await askMonth("Print report", "Print", ms);
+  if (chosen === null) {
+    return; // cancelled
+  }
+  let months = [chosen];
+  if (chosen === "*") {
+    months = ms;
+  }
+  let html = "";
+  for (const month of months) {
+    const records = E.filter((record) => K(record) === month)
+      .sort((a, b) => String(a.d).localeCompare(String(b.d)));
+    html = html + monthReportHtml(month, records);
+  }
+  printDoc("Monthly financial report", html);
+ };
  $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);
   d.innerHTML=`<h3 style="margin-top:0">Download report (opens in Excel)</h3><label>Which month?</label><select id=dm><option value="*">All months</option>${ms.map(m=>`<option value="${esc(m)}">${esc(nm(m))}</option>`).join("")}</select><p style="color:var(--mut);font-size:13px">The file has every income and expense record of the month, with that month's total income, total expenses and net at the end.</p><div class=row><button class=g id=c>Cancel</button><button id=go>Download</button></div>`;
   document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
