@@ -305,6 +305,26 @@ function staffCardInfo(allRows, thisMonth, todayDate) {
   };
 }
 
+// One bar per month: the share of marked staff days that were Present or Late.
+// Months without data show "–" and no bar. Empty text when the user may not see attendance.
+function staffChartHtml(attendanceRows, months) {
+  if (!can("staffatt")) {
+    return "";
+  }
+  let columns = "";
+  for (const month of months) {
+    const counts = attendanceCounts(attendanceRows.filter((row) => mk(row.date) === month));
+    let barHeight = 0;
+    let label = "–";
+    if (counts.percent !== null) {
+      barHeight = counts.percent * 1.2;
+      label = counts.percent + "%";
+    }
+    columns = columns + `<div><span><i style="height:${barHeight}px"></i></span>${month.slice(5)}/${month.slice(2, 4)}<br>${label}</div>`;
+  }
+  return `<h3>Staff attendance by month (present + late)</h3><div class=chart>${columns}</div>`;
+}
+
 // The card itself. staffCount = how many staff are active (to say "3 of 10 marked").
 function staffTileHtml(info, staffCount, thisMonth, todayDate) {
   let bigNumber = "–";
@@ -353,7 +373,8 @@ async function dash(){
  ${can("fees")?`<div class="tile n" data-go=fees tabindex=0 role=link><b>${fe.filter(late).length}</b><span>Overdue fees · ${PKR(fe.filter(late).reduce((a,x)=>a+amt(x),0))}</span></div>`:""}
  ${fin?finTiles(cur):""}</div>
  ${fin?`<p style="color:var(--mut);font-size:13px">Tiles show ${mon(cur)} only. Fees counted by: <b>${{month:"fee month",date:"fee date",sub:"received date"}[BASIS]}</b> (change in Reports). Pending fees are not counted as income. The chart shows the last 6 months; full detail is in Reports.</p>`:""}
- ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}`}
+ ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}
+ ${staffChartHtml(sa,ms)}`}
 
 /* ---------- generic module ---------- */
 // ---------- Fees list: shorter column names ----------
