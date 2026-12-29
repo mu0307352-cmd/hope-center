@@ -217,6 +217,22 @@ async function dash(){
  ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}`}
 
 /* ---------- generic module ---------- */
+// ---------- Fees list: shorter column names ----------
+// The Fees table has many columns, so two long names are shortened in the table only.
+// The Add / Edit form keeps the full names. Empty text means "use the normal name".
+function shortColumnName(moduleName, key) {
+  if (moduleName !== "fees") {
+    return "";
+  }
+  if (key === "month") {
+    return "Fee month";
+  }
+  if (key === "sub") {
+    return "Submitted";
+  }
+  return "";
+}
+
 // ---------- Fees list: pages ----------
 // Sort the same way the list shows them (newest fee month first, then newest date),
 // so page 1 holds the top of the list and page 2 continues exactly after it.
@@ -340,7 +356,7 @@ async function crud(m,host=$("#main")){
  let cf=M[m];const col=cf.col||m,w=can(cf.perm||m,true),refs={};if(m==="patients"&&can("fees"))cf={...cf,cols:[...cf.cols,"dueNext","lastSub"]};
  for(const f of cf.f)if(f[2]==="ref")refs[f[4]]=await load(f[4]);
  let rows=[...(await load(col))].filter(cf.flt||(()=>true)).sort((a,b)=>String(b.date||b.createdAt).localeCompare(String(a.date||a.createdAt)));
- const lbl=k=>({receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
+ const lbl=k=>shortColumnName(m,k)||({receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
  const X={};if(m==="patients"&&can("fees"))for(const x of await load("fees")){const o=X[x.patient]??={};if(x.due&&!x.sub&&(!o.dueNext||x.due<o.dueNext))o.dueNext=x.due;if(x.sub&&(!o.lastSub||x.sub>o.lastSub))o.lastSub=x.sub}
  const DUP={};let DN=0,DA=0;if(m==="fees"){const c={},K=r=>[r.patient,r.date,r.type,r.amount,r.month].join("|"),seen={};rows.forEach(r=>c[K(r)]=(c[K(r)]||0)+1);rows.forEach(r=>{const k=K(r);if(c[k]>1){DUP[r.id]=1;if(seen[k]){DN++;DA+=amt(r)}seen[k]=1}})}
  const grp=(L,H,ALL)=>{const G={},SUMS=monthSums(ALL);L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
