@@ -156,6 +156,125 @@ Still weak in printing (not fixed): print starts after a fixed 700 ms so the log
 the print window can be blocked as a popup; no A4 page size or margins; the contact numbers in the header are written in the code.
 The charset fix also applies to receipts, fee history and progress reports. Serial numbers and ordering are only on this report.
 
+## Incident INC-002: Print does not say how fees were counted
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-002 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, `reports()` in `public/index.html` |
+| Impact | The same December total changes when the "Fees counted by" setting changes (fee month, fee date, received date). A paper copy cannot show which setting was used, so two printouts can disagree and nobody knows why |
+| Root cause | The setting (`BASIS`) is stored in the browser and used for the month grouping, but the printout never mentions it |
+| Fix | Planned: one line at the top: "Fees counted by: fee month" |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
+## Incident INC-003: Print has no printed date
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-003 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, `reports()` in `public/index.html` |
+| Impact | An old and a new printout look the same, so nobody can tell which one is current |
+| Root cause | The print page only has the report title and the clinic header |
+| Fix | Planned: "Printed on <date and time>" at the top |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
+## Incident INC-004: The Date column is confusing for fees
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-004 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, `monthReportHtml()` and `money()` |
+| Impact | A fee for December that was received in January is listed under December but shows a January date. It looks like a mistake to an accountant |
+| Root cause | The month comes from the setting, but the date shown is always the day the money was received (or the expense date) |
+| Fix | Planned: rename the column to "Received / paid on" and add one sentence explaining it |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
+## Incident INC-005: No grand total when all months are printed
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-005 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, "All months" option |
+| Impact | The reader has to add up the months by hand |
+| Root cause | Totals are worked out per month only |
+| Fix | Planned: a Grand total (income, expenses, net) at the end when more than one month is printed |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
+## Incident INC-006: Months run on without a page break
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-006 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, "All months" option |
+| Impact | One month can end in the middle of a page and the next one starts right below it, which is hard to read and to file |
+| Root cause | No page-break rule between months |
+| Fix | Planned: start each month after the first on a new page |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
+## Incident INC-007: Pending fees are not mentioned in the print
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-007 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, `reports()` |
+| Impact | Total income counts only fees that were received (correct), but the paper does not say money is still pending, so income looks low |
+| Root cause | The pending amount is shown on the screen only |
+| Fix | Planned: a line at the end: pending fees (not counted as income), how many and how much |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
+## Incident INC-008: Duplicate fees can inflate the totals without a warning in print
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-008 |
+| Detected | 29 Dec 2026, found while analysing the Reports print (INC-001) |
+| Where | Reports print, `reports()`; related to the receipt number bug (`nextR`) |
+| Impact | If the same fee was entered twice, income is counted twice. The Fees screen warns about this, the report does not |
+| Root cause | The duplicate check exists only inside the Fees screen |
+| Fix | Planned: a warning at the top of the print: possible duplicate fees, how many and how much (same rule as the Fees screen: same client, date, type, month and amount) |
+| Code | To do |
+| Branch | `diagnosis/print-issue` |
+| Tested | Not yet |
+| Status | Open |
+| Prevention | Each print states what it counts and when it was printed |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
