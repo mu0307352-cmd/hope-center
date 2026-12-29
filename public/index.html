@@ -40,6 +40,8 @@ th{background:#eaf1f3;font-size:13px}tr:last-child td{border:0}
 dialog{border:0;border-radius:12px;padding:20px;width:min(780px,94vw);box-shadow:0 20px 60px #0004}
 .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}.fld.wide{grid-column:1/-1}
 dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.pwbox{position:relative}.pwbox input{padding-right:44px}.pwbox .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;padding:6px;background:none;border:0;box-shadow:none;color:var(--mut);cursor:pointer;display:flex}.pwbox .eye .icon{width:18px;height:18px}
+.remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}.remember input{width:auto}
 #login{max-width:340px;margin:12vh auto;background:#fff;padding:26px;border-radius:12px;border:1px solid var(--line)}
 .err{color:var(--warn);min-height:20px}.pill{padding:2px 9px;border-radius:99px;background:#e6eef0;font-size:12px}
 .pill.Attended,.pill.Active,.pill.Present{background:#d6f0e3}.pill.Absent,.pill.Cancelled{background:#fbdcd4}
@@ -59,7 +61,7 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 <div id="root"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* 1) PASTE YOUR FIREBASE CONFIG HERE (Firebase Console > Project settings > Your apps) */
@@ -111,6 +113,36 @@ const fmt=(r,k)=>k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.rea
 function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
 
 /* ---------- login ---------- */
+// A password box with an eye button that shows or hides what was typed.
+function passwordFieldHtml(id, autocomplete) {
+  return `<div class=pwbox><input id=${id} type=password autocomplete=${autocomplete}><button type=button id=${id}eye class=eye aria-label="Show password">${iconHtml("eye")}</button></div>`;
+}
+
+function wirePasswordEye(id) {
+  const input = $("#" + id);
+  const button = $("#" + id + "eye");
+  button.onclick = () => {
+    if (input.type === "password") {
+      input.type = "text";
+      button.innerHTML = iconHtml("eyeoff");
+      button.setAttribute("aria-label", "Hide password");
+    } else {
+      input.type = "password";
+      button.innerHTML = iconHtml("eye");
+      button.setAttribute("aria-label", "Show password");
+    }
+  };
+}
+
+// Remember me ticked: stay signed in after the browser is closed.
+// Not ticked: sign out when the browser (tab) is closed.
+function persistenceFor(rememberMe) {
+  if (rememberMe) {
+    return browserLocalPersistence;
+  }
+  return browserSessionPersistence;
+}
+
 // After signing out, remove the old page (for example #appointments) from the address.
 function signOutNow() {
   history.replaceState(null, "", location.pathname + location.search);
@@ -118,9 +150,11 @@ function signOutNow() {
 }
 
 function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center</h2>
-<label>Email</label><input id=em type=email autocomplete=username><label style="display:block;margin-top:10px">Password</label><input id=pw type=password autocomplete=current-password>
+<label>Email</label><input id=em type=email autocomplete=username><label style="display:block;margin-top:10px">Password</label>${passwordFieldHtml("pw","current-password")}
+<label class=remember><input type=checkbox id=rm checked> Remember me</label>
 <p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button></div>`;
- const go=async()=>{try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password."}};
+ wirePasswordEye("pw");
+ const go=async()=>{try{await setPersistence(auth,persistenceFor($("#rm").checked));await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password."}};
  $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()}}
 
 onAuthStateChanged(auth,async u=>{
@@ -171,6 +205,8 @@ const ICONS = {
   edit: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
   trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   columns: '<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
   menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
 };
 
