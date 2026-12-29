@@ -14,9 +14,10 @@ nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8p
 nav a.on,nav a:hover{background:var(--pri);color:#fff}
 nav .ico{width:22px;height:22px;flex:none}
 .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
-#navtoggle{width:100%;margin-bottom:10px;padding:6px}
+#navtoggle.brand{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:9px 12px;background:none;color:#fff;font-size:17px;font-weight:700;text-align:left}
+#navtoggle.brand:hover{background:var(--pri)}
 .app.slim{grid-template-columns:68px 1fr}.app.slim nav{padding:18px 8px}
-.app.slim .label,.app.slim nav h1,.app.slim nav small{display:none}.app.slim nav a{justify-content:center;padding:9px 0}
+.app.slim .label,.app.slim nav small{display:none}.app.slim nav a,.app.slim #navtoggle.brand{justify-content:center;padding:9px 0}
 main{padding:22px;min-width:0}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar h2{margin:0;flex:1;font-size:22px}
 input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
@@ -38,7 +39,7 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 #login{max-width:340px;margin:12vh auto;background:#fff;padding:26px;border-radius:12px;border:1px solid var(--line)}
 .err{color:var(--warn);min-height:20px}.pill{padding:2px 9px;border-radius:99px;background:#e6eef0;font-size:12px}
 .pill.Attended,.pill.Active,.pill.Present{background:#d6f0e3}.pill.Absent,.pill.Cancelled{background:#fbdcd4}
-@media(max-width:760px){#navtoggle{display:none}.app.slim .label{display:inline}.app.slim nav a{padding:9px 12px}.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
+@media(max-width:760px){#navtoggle.brand{display:none}.app.slim .label{display:inline}.app.slim nav a{padding:9px 12px}.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
 [hidden]{display:none!important}
 .tot{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;text-align:right}
 .tile[data-go]{cursor:pointer}.tile[data-go]:hover{box-shadow:0 2px 10px #0002}
@@ -166,7 +167,7 @@ function navLinkHtml(item) {
   return `<a data-m=${item[0]} title="${esc(item[1])}"><span class=ico>${iconHtml(item[0])}</span><span class=label>${esc(item[1])}</span></a>`;
 }
 
-function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=g title="Show or hide the menu names" aria-label="Show or hide the menu names">${iconHtml("menu")}</button><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
+function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=brand title="Show or hide the menu names" aria-label="Show or hide the menu names"><span class=ico>${iconHtml("menu")}</span><span class=label>Hope ERP</span></button><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
 ${NAV.filter(n=>can(n[0])).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico>${iconHtml("signout")}</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;FM="";if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
  $("#out").onclick=()=>signOut(auth);
