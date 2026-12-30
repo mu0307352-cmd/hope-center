@@ -10,12 +10,21 @@ button,input,select,textarea{font:inherit}
 .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
 nav{background:var(--ink);color:#cfe3e8;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 nav h1{font-size:17px;color:#fff;margin:0 8px 2px}nav small{display:block;margin:0 8px 16px;color:#8fb0b8}
-nav a{display:block;padding:9px 12px;border-radius:8px;color:inherit;text-decoration:none;cursor:pointer}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:inherit;text-decoration:none;cursor:pointer}
 nav a.on,nav a:hover{background:var(--pri);color:#fff}
+nav .ico{width:22px;height:22px;flex:none}
+.s .icon{width:16px;height:16px}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#navtoggle.brand{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:9px 12px;background:none;color:#fff;font-size:17px;font-weight:700;text-align:left}
+#navtoggle.brand:hover{background:var(--pri)}
+.app.slim{grid-template-columns:68px 1fr}.app.slim nav{padding:18px 8px}
+.app.slim .label,.app.slim nav small{display:none}.app.slim nav a,.app.slim #navtoggle.brand{justify-content:center;padding:9px 0}
 main{padding:22px;min-width:0}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar h2{margin:0;flex:1;font-size:22px}
 input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .bar input{width:220px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pagehead h2{margin:0;font-size:22px}.headactions{display:flex;gap:8px;flex-wrap:wrap}
+.tools #q{flex:1 1 220px;max-width:340px}.tools .colpick{margin-left:auto}
 button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:700}
 button:hover{background:var(--pri2)}button.g{background:#e6eef0;color:var(--ink)}button.d{background:var(--warn)}button.s{padding:4px 9px;font-size:13px}
 :focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
@@ -28,25 +37,60 @@ th{background:#eaf1f3;font-size:13px}tr:last-child td{border:0}
 .chart{display:flex;gap:14px;align-items:flex-end;height:170px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .chart div{flex:1;text-align:center;font-size:12px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 .chart i{display:inline-block;width:42%;margin:0 1%;border-radius:4px 4px 0 0;background:var(--pri)}.chart i.e{background:var(--warn)}
-dialog{border:0;border-radius:12px;padding:20px;width:min(520px,94vw);box-shadow:0 20px 60px #0004}
+dialog{border:0;border-radius:12px;padding:20px;width:min(780px,94vw);box-shadow:0 20px 60px #0004}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}.fld.wide{grid-column:1/-1}
 dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-#login{max-width:340px;margin:12vh auto;background:#fff;padding:26px;border-radius:12px;border:1px solid var(--line)}
+#busybar{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}#busybar.on{opacity:1}
+#busybar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--pri);animation:busymove 1.1s ease-in-out infinite}
+@keyframes busymove{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.loading{padding:60px 0;text-align:center;color:var(--mut)}.loadscreen{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spinner{width:34px;height:34px;margin:0 auto 12px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sk{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#e3ecee 25%,#f1f6f7 50%,#e3ecee 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sk-title{width:260px;height:26px}.sk-btn{width:90px;height:38px;border-radius:8px}
+.sk-tools{display:flex;gap:10px;margin-bottom:16px}.sk-search{flex:1;max-width:340px;height:38px;border-radius:8px}
+.sk-table{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 16px}.sk-row{display:grid;grid-template-columns:1fr 2fr 3fr 2fr 1fr;gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}.sk-row:last-child{border-bottom:0}
+.sk-s{width:60%}.sk-m{width:80%}.sk-l{width:90%}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}#busybar::before{animation-duration:3s}}
+.pwbox{position:relative}.pwbox input{padding-right:44px}.pwbox .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;padding:6px;background:none;border:0;box-shadow:none;color:var(--mut);cursor:pointer;display:flex}.pwbox .eye .icon{width:18px;height:18px}
+.remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}.remember input{width:auto}
+.loginpage{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.brandside{position:relative;overflow:hidden;color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,var(--pri2),var(--pri))}
+.brandside::before,.brandside::after{content:"";position:absolute;border-radius:50%;background:#ffffff14}.brandside::before{width:420px;height:420px;right:-140px;top:-120px}.brandside::after{width:300px;height:300px;left:-100px;bottom:-110px}
+.brandside>*{position:relative}.logotile{width:84px;height:84px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #0003;margin-bottom:24px;}.logotile img{width:60px;height:60px;object-fit:contain}
+.brandside h1{margin:0 0 10px;font-size:34px;line-height:1.15}.tagline{margin:0;font-size:18px;opacity:.9}
+.features{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:12px}.features li{display:flex;align-items:center;gap:10px;font-size:16px}.features .tick{width:24px;height:24px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center}.features svg{width:14px;height:14px}
+.features li{opacity:0;animation:appear .6s ease forwards}.features li:nth-child(1){animation-delay:.6s}.features li:nth-child(2){animation-delay:1.4s}.features li:nth-child(3){animation-delay:2.2s}
+@keyframes appear{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.features li{animation:none;opacity:1}}
+.formside{display:flex;align-items:center;justify-content:center;padding:32px;background:var(--bg)}
+#login{width:100%;max-width:380px;background:#fff;padding:32px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 40px #17303b14}
+#login h2{margin:0 0 4px;font-size:26px}#login label{display:block;margin:14px 0 4px;font-size:13px;color:var(--mut)}#login .remember{display:flex;margin-top:14px;color:var(--ink)}.hint{margin:0;color:var(--mut);font-size:14px}
+@media(max-width:760px){.loginpage{grid-template-columns:1fr}.brandside{padding:28px 24px}.brandside h1{font-size:24px}.features{margin-top:16px;gap:8px;font-size:14px}.logotile{width:60px;height:60px;margin-bottom:14px}.logotile img{width:42px;height:42px}.formside{padding:20px 16px}}
 .err{color:var(--warn);min-height:20px}.pill{padding:2px 9px;border-radius:99px;background:#e6eef0;font-size:12px}
 .pill.Attended,.pill.Active,.pill.Present{background:#d6f0e3}.pill.Absent,.pill.Cancelled{background:#fbdcd4}
-@media(max-width:760px){.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
+@media(max-width:760px){.fields{grid-template-columns:1fr 1fr}#navtoggle.brand{display:none}.app.slim .label{display:inline}.app.slim nav a{padding:9px 12px}.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
 [hidden]{display:none!important}
 .tot{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;text-align:right}
 .tile[data-go]{cursor:pointer}.tile[data-go]:hover{box-shadow:0 2px 10px #0002}
 .mh td{background:#0e7c86;color:#fff;font-weight:700}.ms td{background:#eaf1f3}.tot:empty{display:none}
+.colpick{position:relative}.colpick summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}
+.colpick summary::-webkit-details-marker{display:none}.colpick summary .icon{width:16px;height:16px;margin:0}
+.colbox{position:absolute;right:0;z-index:5;margin-top:6px;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 10px 30px #0002}
+.colrow{display:flex;align-items:center;gap:8px;padding:4px 2px;white-space:nowrap}.colbox input{width:auto}.colbox button{width:100%;margin-top:8px}
+.pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:14px 0}.pager:empty{display:none}
 .pend td{background:#fdecea;color:#b42318}
 .over td{background:#f8c9c3;font-weight:700;color:#8f1d12}
 .det td{background:#f7fafb;white-space:normal}tfoot td{background:#eaf1f3}
 </style></head><body>
-<div id="root"></div>
+<div id="busybar"></div>
+<div id="root"><div class="loading loadscreen" role=status><div class=spinner></div>Loading Hope ERP…</div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword as rawSignIn,signOut,onAuthStateChanged,createUserWithEmailAndPassword as rawCreateUser,setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc as rawGetDoc,getDocs as rawGetDocs,setDoc as rawSetDoc,addDoc as rawAddDoc,deleteDoc as rawDeleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* 1) PASTE YOUR FIREBASE CONFIG HERE (Firebase Console > Project settings > Your apps) */
 const cfg={apiKey:"AIzaSyDan1cG7EAeXdYt5EbKg1hQIPeLa16BubA",authDomain:"hope-speech-hearing-center.firebaseapp.com",projectId:"hope-speech-hearing-center",storageBucket:"hope-speech-hearing-center.firebasestorage.app",messagingSenderId:"158039736072",appId:"1:158039736072:web:ddd7fd8bfccbb7e6be76bd"};
@@ -65,7 +109,7 @@ const M={
  assess:{t:"Income",col:"ledger",perm:"ledger",flt:x=>!isExp(x),f:[["date","Date","date",1],["kind","Assessment type","select",1,["Assessment","General assessment"]],["patient","Client","ref",0,"patients"],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","kind","patient","desc","amount"]},
  expense:{t:"Expenses",col:"ledger",perm:"ledger",flt:x=>isExp(x),fixed:{kind:"Other expenses"},f:[["date","Date","date",1],["category","Category","select",0,["Salary","Rent","Utilities","Equipment","Supplies","Donation","Other"]],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","category","desc","amount"]}
 };
-const NAV=[["dashboard","Dashboard"],["patients","Clients"],["appointments","Appointments"],["fees","Fees & receipts"],["ledger","Accounts"],["staff","Staff & interns"],["staffatt","Staff attendance"],["progress","Progress reports"],["reports","Reports"],["users","Users & backup"]];
+const NAV=[["dashboard","Dashboard"],["patients","Clients"],["appointments","Appointments"],["fees","Fees & receipts"],["ledger","Accounts"],["staff","Staff & interns"],["progress","Progress reports"],["reports","Reports"],["users","Users & backup"]];
 const PERM={admin:"*",
  reception:{dashboard:"r",patients:"w",appointments:"w",fees:"w",progress:"r",staffatt:"w"},
  accounts:{dashboard:"r",fees:"w",ledger:"w",reports:"r",patients:"r"},
@@ -73,6 +117,62 @@ const PERM={admin:"*",
  intern:{dashboard:"r",patients:"r",appointments:"r",progress:"w"}};
 
 const $=s=>document.querySelector(s),root=$("#root");
+
+// ---------- Busy indicator ----------
+// A thin moving bar at the top of the page while the app waits for the network.
+let BUSY = 0;
+
+function showBusyBar() {
+  const bar = $("#busybar");
+  if (!bar) {
+    return;
+  }
+  if (BUSY > 0) {
+    bar.classList.add("on");
+  } else {
+    bar.classList.remove("on");
+  }
+}
+
+// Wrap any promise: the bar shows until it finishes, whether it works or fails.
+function withBusy(promise) {
+  BUSY = BUSY + 1;
+  showBusyBar();
+  const finished = () => {
+    BUSY = BUSY - 1;
+    showBusyBar();
+  };
+  promise.then(finished, finished);
+  return promise;
+}
+
+// Every call that talks to Firebase goes through withBusy, so the bar works everywhere.
+const getDoc = (...args) => withBusy(rawGetDoc(...args));
+const getDocs = (...args) => withBusy(rawGetDocs(...args));
+const setDoc = (...args) => withBusy(rawSetDoc(...args));
+const addDoc = (...args) => withBusy(rawAddDoc(...args));
+const deleteDoc = (...args) => withBusy(rawDeleteDoc(...args));
+const signInWithEmailAndPassword = (...args) => withBusy(rawSignIn(...args));
+const createUserWithEmailAndPassword = (...args) => withBusy(rawCreateUser(...args));
+
+// A spinner with a short message. Used for the whole page and for the main area.
+function loadingHtml(message) {
+  return `<div class="loading" role=status><div class=spinner></div>${esc(message)}</div>`;
+}
+
+// Grey placeholder shapes that look like a page (heading, buttons, search, table rows).
+// Shown in the page area while the data is on its way, instead of a blank page.
+function skeletonHtml() {
+  let rows = "";
+  for (let i = 0; i < 8; i++) {
+    rows = rows + `<div class=sk-row><span class="sk sk-s"></span><span class="sk sk-m"></span><span class="sk sk-l"></span><span class="sk sk-m"></span><span class="sk sk-s"></span></div>`;
+  }
+  return `<div class=skeleton role=status aria-label="Loading"><div class=sk-head><span class="sk sk-title"></span><span class="sk sk-btn"></span></div><div class=sk-tools><span class="sk sk-search"></span><span class="sk sk-btn"></span><span class="sk sk-btn"></span></div><div class=sk-table>${rows}</div></div>`;
+}
+
+function loadingScreenHtml(message) {
+  return `<div class="loading loadscreen" role=status><div class=spinner></div>${esc(message)}</div>`;
+}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const PKR=n=>"Rs "+Number(n||0).toLocaleString();
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -82,7 +182,9 @@ const can=(m,w)=>{if(m==="users")return me.role==="admin";const p=PERM[me.role];
 /* speed: data is kept in memory, tabs open instantly; stale data (>60s) refreshes quietly in the background */
 const CACHE={},CT={},CS=["patients","appointments","fees","ledger","staff","staffatt","progress"];
 const fetchC=async c=>{try{return (await getDocs(collection(db,c))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return []}};
-const load=c=>CACHE[c]??=(CT[c]=Date.now(),fetchC(c));
+// READY[c] is true once the list c has really arrived (used to show the Loading spinner).
+const READY={};
+const load=c=>CACHE[c]??=(CT[c]=Date.now(),READY[c]=false,fetchC(c).then(rows=>{READY[c]=true;return rows}));
 const names=()=>me.role==="admin"?[...CS,"users"]:CS;
 const preload=()=>Promise.all(names().map(load));
 async function refresh(){let ch=false;await Promise.all(names().filter(c=>Date.now()-(CT[c]||0)>60000).map(async c=>{CT[c]=Date.now();const n=await fetchC(c),o=await CACHE[c];if(JSON.stringify(n)!==JSON.stringify(o)){CACHE[c]=Promise.resolve(n);ch=true}}));return ch}
@@ -97,32 +199,220 @@ const fmt=(r,k)=>k==="pay"?`<span class="pill ${PV("pay",r)==="Paid"?"Present":"
 function printDoc(title,body){const w=open("","_blank");w.document.write(`<!doctype html><meta charset="utf-8"><title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin+location.pathname.replace(/[^/]*$/,"")}logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
 
 /* ---------- login ---------- */
-function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center</h2>
-<label>Email</label><input id=em type=email autocomplete=username><label style="display:block;margin-top:10px">Password</label><input id=pw type=password autocomplete=current-password>
-<p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button></div>`;
- const go=async()=>{try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password."}};
+// A password box with an eye button that shows or hides what was typed.
+function passwordFieldHtml(id, autocomplete) {
+  return `<div class=pwbox><input id=${id} type=password autocomplete=${autocomplete}><button type=button id=${id}eye class=eye aria-label="Show password">${iconHtml("eye")}</button></div>`;
+}
+
+function wirePasswordEye(id) {
+  const input = $("#" + id);
+  const button = $("#" + id + "eye");
+  button.onclick = () => {
+    if (input.type === "password") {
+      input.type = "text";
+      button.innerHTML = iconHtml("eyeoff");
+      button.setAttribute("aria-label", "Hide password");
+    } else {
+      input.type = "password";
+      button.innerHTML = iconHtml("eye");
+      button.setAttribute("aria-label", "Show password");
+    }
+  };
+}
+
+// Remember me ticked: stay signed in after the browser is closed.
+// Not ticked: sign out when the browser (tab) is closed.
+function persistenceFor(rememberMe) {
+  if (rememberMe) {
+    return browserLocalPersistence;
+  }
+  return browserSessionPersistence;
+}
+
+// After signing out, remove the old page (for example #appointments) from the address.
+function signOutNow() {
+  history.replaceState(null, "", location.pathname + location.search);
+  signOut(auth);
+}
+
+// "Good morning", "Good afternoon" or "Good evening" for the sign in page.
+function greetingText() {
+  const hour = new Date().getHours();
+  if (hour < 12) {
+    return "Good morning";
+  }
+  if (hour < 18) {
+    return "Good afternoon";
+  }
+  return "Good evening";
+}
+
+// Small list of what is inside the ERP (a quick preview, no movement).
+function featureListHtml() {
+  const items = ["Clients and appointments", "Fees, receipts and reports", "Staff attendance"];
+  let rows = "";
+  for (const item of items) {
+    rows = rows + `<li><span class=tick>${iconHtml("check")}</span>${item}</li>`;
+  }
+  return `<ul class=features>${rows}</ul>`;
+}
+
+// The coloured left side of the sign in page.
+function loginBrandHtml() {
+  return `<div class=brandside><div class=logotile><img src="logo.png" alt=""></div>
+<h1>Hope Speech-Hearing Center</h1><p class=tagline>Every voice deserves to be heard.</p>${featureListHtml()}</div>`;
+}
+
+// The sign in form (right side). msg is an error or notice to show.
+function loginFormHtml(msg) {
+  return `<div id=login><h2>${greetingText()}</h2><p class=hint>Sign in to continue to your dashboard.</p>
+<label>Email</label><input id=em type=email autocomplete=username placeholder="you@example.com">
+<label>Password</label>${passwordFieldHtml("pw","current-password")}
+<label class=remember><input type=checkbox id=rm checked> Remember me</label>
+<p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button>
+<p class=hint style="margin-top:16px">Trouble signing in? Ask the administrator.</p></div>`;
+}
+
+function loginView(msg=""){root.innerHTML=`<div class=loginpage>${loginBrandHtml()}<div class=formside>${loginFormHtml(msg)}</div></div>`;
+ wirePasswordEye("pw");
+ const go=async()=>{$("#go").disabled=true;$("#go").textContent="Signing in…";try{await setPersistence(auth,persistenceFor($("#rm").checked));await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password.";$("#go").disabled=false;$("#go").textContent="Sign in"}};
  $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()}}
 
 onAuthStateChanged(auth,async u=>{
  if(!u){me=null;for(const k in CACHE)delete CACHE[k];return loginView()}
+ root.innerHTML=loadingScreenHtml("Loading your data…");
  const s=await getDoc(doc(db,"users",u.uid));
  if(!s.exists()||!PERM[s.data().role]){await signOut(auth);return loginView("This account has no access. Ask the administrator.")}
  me={uid:u.uid,...s.data()};shell();preload();go()});
 
-function shell(){root.innerHTML=`<div class=app><nav><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
-${NAV.filter(n=>can(n[0])).map(n=>`<a data-m=${n[0]}>${n[1]}</a>`).join("")}<a id=out>Sign out</a></nav><main id=main></main></div>`;
- document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
- $("#out").onclick=()=>signOut(auth)}
+// The side menu is either wide (icons and names) or slim (icons only). The choice is remembered.
+let NAV_SLIM = false;
+try {
+  NAV_SLIM = localStorage.getItem("hopeNavSlim") === "1";
+} catch (error) {
+  NAV_SLIM = false;
+}
+
+function showNavMode() {
+  document.querySelector(".app").classList.toggle("slim", NAV_SLIM);
+}
+
+function toggleNavMode() {
+  NAV_SLIM = !NAV_SLIM;
+  let saved = "0";
+  if (NAV_SLIM) {
+    saved = "1";
+  }
+  try {
+    localStorage.setItem("hopeNavSlim", saved);
+  } catch (error) {
+    // The choice is just not remembered. That is fine.
+  }
+  showNavMode();
+}
+
+// Simple line icons (from the free Feather icon set, MIT licence).
+// Each one is the inside of a 24 x 24 picture, drawn with a plain line.
+const ICONS = {
+  dashboard: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  patients: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  appointments: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  fees: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  ledger: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  staff: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  progress: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  users: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  signout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  edit: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  columns: '<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+};
+
+function iconHtml(name) {
+  return `<svg class=icon viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+// ---------- Staff pages: "Staff & interns" and "Attendance" share one menu link ----------
+function isStaffPage(page) {
+  return page === "staff" || page === "staffatt";
+}
+
+// The staff link is shown when the user can open at least one of the two staff pages.
+function canSeeNavItem(item) {
+  if (item[0] === "staff") {
+    return can("staff") || can("staffatt");
+  }
+  return can(item[0]);
+}
+
+// Where a menu link goes. Someone who may only mark attendance goes straight there.
+function navTarget(item) {
+  if (item[0] === "staff" && !can("staff")) {
+    return "staffatt";
+  }
+  return item[0];
+}
+
+// The two tabs at the top of the staff pages. Nothing is shown when only one page is allowed.
+function staffTabsHtml(activePage) {
+  if (!can("staff") || !can("staffatt")) {
+    return "";
+  }
+  const tabs = [["staff", "Staff & interns"], ["staffatt", "Attendance"]];
+  let buttons = "";
+  for (const tab of tabs) {
+    let style = "g";
+    if (tab[0] === activePage) {
+      style = "";
+    }
+    buttons = buttons + `<button class="${style}" data-page=${tab[0]}>${tab[1]}</button>`;
+  }
+  return `<div class=bar id=stafftabs>${buttons}</div>`;
+}
+
+// Put the tabs on top of a staff page that was just drawn, and make them work.
+function showStaffTabs(page) {
+  if (!isStaffPage(page)) {
+    return;
+  }
+  $("#main").insertAdjacentHTML("afterbegin", staffTabsHtml(page));
+  const tabs = $("#stafftabs");
+  if (!tabs) {
+    return;
+  }
+  tabs.onclick = (event) => {
+    const button = event.target.closest("button");
+    if (button) {
+      location.hash = button.dataset.page;
+    }
+  };
+}
+
+// One side menu link: a small icon and the name. The name is also the hover tip.
+function navLinkHtml(item) {
+  return `<a data-m=${navTarget(item)} title="${esc(item[1])}"><span class=ico>${iconHtml(item[0])}</span><span class=label>${esc(item[1])}</span></a>`;
+}
+
+function shell(){root.innerHTML=`<div class=app><nav><button id=navtoggle class=brand title="Show or hide the menu names" aria-label="Show or hide the menu names"><span class=ico>${iconHtml("menu")}</span><span class=label>Hope ERP</span></button><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
+${NAV.filter(canSeeNavItem).map(navLinkHtml).join("")}<a id=out title="Sign out"><span class=ico>${iconHtml("signout")}</span><span class=label>Sign out</span></a></nav><main id=main></main></div>`;
+ document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;resetListFilters();if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
+ $("#out").onclick=signOutNow;
+ $("#navtoggle").onclick=toggleNavMode;showNavMode()}
 addEventListener("hashchange",()=>me&&go());
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.basis!==undefined){BASIS=t.value;try{localStorage.setItem("hopeBasis",BASIS)}catch(x){}go()}});
-const goTile=t=>{if(!me||!t)return;if(t.dataset.go==="fees")FP=true;location.hash=t.dataset.go};
+const goTile=t=>{if(!me||!t)return;resetListFilters();if(t.dataset.go==="fees")FP=true;location.hash=t.dataset.go};
 document.addEventListener("click",e=>goTile(e.target.closest(".tile[data-go]")));
 document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.closest&&e.target.closest(".tile[data-go]"))});
 async function go(skip){
  const m=location.hash.slice(1)||"dashboard";if(!can(m))return location.hash="dashboard";
- document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m));
- if(!names().every(c=>CACHE[c]))$("#main").innerHTML="Loading…";
- await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
+ document.querySelectorAll("nav a[data-m]").forEach(a=>a.classList.toggle("on",a.dataset.m===m||(isStaffPage(m)&&isStaffPage(a.dataset.m))));
+ if(!names().every(c=>READY[c]))$("#main").innerHTML=skeletonHtml();
+ await (m==="dashboard"?dash():m==="reports"?reports():m==="users"?users():m==="ledger"?acct():crud(m));showStaffTabs(m);if(!skip)refresh().then(ch=>{if(ch&&(location.hash.slice(1)||"dashboard")===m)go(true)})}
 
 /* ---------- dashboard ---------- */
 const mk=d=>(d||"").slice(0,7);const KS=["Active","Discharged","Child on leave"];const isExp=x=>["Other expenses","Expenses","Expense"].includes(x.kind);
@@ -135,6 +425,108 @@ const amt=x=>Number(String(x.amount??0).replace(/,/g,""))||0;
 const PV=(k,r)=>k==="pay"?(r?(r.pay||(r.due&&!r.sub?"Unpaid":"Paid")):"Paid"):r?.[k];
 const recd=x=>x.pay?x.pay==="Paid":!(x.due&&!x.sub);
 const money=(fe,lg)=>[...fe.filter(recd).map(x=>({m:fm(x),d:x.sub||x.date||"",t:"i",src:"Fee",who:x.patient_n||"",what:[x.type,x.month?mon(x.month):"",x.receipt].filter(Boolean).join(" · "),amt:amt(x)})),...lg.map(x=>({m:mk(x.date),d:x.date||"",t:isExp(x)?"e":"i",src:isExp(x)?"Expense":(kindName(x.kind)||"Income"),who:x.patient_n||"",what:[x.category,x.desc].filter(Boolean).join(" · "),amt:amt(x)}))];
+// ---------- Dashboard: staff attendance card ----------
+// Counts Present / Late / Absent / Leave in a list of attendance rows.
+// percent = (Present + Late) out of all marked rows, or null when nothing is marked.
+function attendanceCounts(rows) {
+  const counts = { present: 0, late: 0, absent: 0, leave: 0, total: 0, percent: null };
+  for (const row of rows) {
+    if (row.status === "Present") {
+      counts.present = counts.present + 1;
+    } else if (row.status === "Late") {
+      counts.late = counts.late + 1;
+    } else if (row.status === "Absent") {
+      counts.absent = counts.absent + 1;
+    } else if (row.status === "Leave") {
+      counts.leave = counts.leave + 1;
+    }
+  }
+  counts.total = counts.present + counts.late + counts.absent + counts.leave;
+  if (counts.total > 0) {
+    counts.percent = Math.round(100 * (counts.present + counts.late) / counts.total);
+  }
+  return counts;
+}
+
+// The biggest (newest) text in a list. Dates and months are written so that this works.
+function newestOf(values) {
+  let newest = "";
+  for (const value of values) {
+    if (value > newest) {
+      newest = value;
+    }
+  }
+  return newest;
+}
+
+// What the dashboard card shows. If this month has no data, it uses the newest month that has data.
+// If today has no data, it uses the newest day that has data. Future dates are ignored.
+function staffCardInfo(allRows, thisMonth, todayDate) {
+  const marked = allRows.filter((row) => row.date && row.date <= todayDate && attendanceCounts([row]).total === 1);
+  let month = thisMonth;
+  if (!marked.some((row) => mk(row.date) === thisMonth)) {
+    month = newestOf(marked.map((row) => mk(row.date)));
+  }
+  let day = todayDate;
+  if (!marked.some((row) => row.date === todayDate)) {
+    day = newestOf(marked.map((row) => row.date));
+  }
+  return {
+    month: month,
+    day: day,
+    monthCounts: attendanceCounts(marked.filter((row) => mk(row.date) === month)),
+    dayCounts: attendanceCounts(marked.filter((row) => row.date === day)),
+  };
+}
+
+// One bar per month: the share of marked staff days that were Present or Late.
+// Months without data show "–" and no bar. Empty text when the user may not see attendance.
+function staffChartHtml(attendanceRows, months) {
+  if (!can("staffatt")) {
+    return "";
+  }
+  let columns = "";
+  for (const month of months) {
+    const counts = attendanceCounts(attendanceRows.filter((row) => mk(row.date) === month));
+    let barHeight = 0;
+    let label = "–";
+    if (counts.percent !== null) {
+      barHeight = counts.percent * 1.2;
+      label = counts.percent + "%";
+    }
+    columns = columns + `<div><span><i style="height:${barHeight}px"></i></span>${month.slice(5)}/${month.slice(2, 4)}<br>${label}</div>`;
+  }
+  return `<h3>Staff attendance by month (present + late)</h3><div class=chart>${columns}</div>`;
+}
+
+// The card itself. staffCount = how many staff are active (to say "3 of 10 marked").
+function staffTileHtml(info, staffCount, thisMonth, todayDate) {
+  let bigNumber = "–";
+  if (info.monthCounts.percent !== null) {
+    bigNumber = info.monthCounts.percent + "%";
+  }
+  let title = "Staff attendance";
+  if (info.month !== "") {
+    title = title + " · " + mon(info.month);
+    if (info.month !== thisMonth) {
+      title = title + " (latest with data)";
+    }
+  }
+  const day = info.dayCounts;
+  let dayLine = "Nothing marked yet";
+  if (day.total > 0) {
+    let dayName = "Last marked " + info.day;
+    if (info.day === todayDate) {
+      dayName = "Today";
+    }
+    dayLine = `${dayName}: ${day.present} present, ${day.late} late, ${day.absent} absent, ${day.leave} leave`;
+    if (staffCount > 0 && info.day === todayDate) {
+      dayLine = dayLine + ` (${day.total} of ${staffCount} staff marked)`;
+    }
+  }
+  return `<div class=tile data-go=staffatt tabindex=0 role=link><b>${bigNumber}</b><span>${title}<br>${dayLine}</span></div>`;
+}
+
 async function dash(){
  const [pt,ap,fe,lg,sa,st]=await Promise.all(["patients","appointments","fees","ledger","staffatt","staff"].map(load));
  const mo=today().slice(0,7),E=money(fe,lg),S=(m,t)=>E.filter(e=>e.m===m&&e.t===t).reduce((a,e)=>a+e.amt,0),income=m=>S(m,"i"),exp=m=>S(m,"e");
@@ -143,9 +535,7 @@ async function dash(){
  const mx=Math.max(1,...ms.map(m=>Math.max(income(m),exp(m))));
  const fin=can("fees")||can("ledger");
  const ym=o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},cur=ym(0),prev=ym(-1);
- const sp=L=>{const P=L.filter(a=>a.status==="Present").length,Lt=L.filter(a=>a.status==="Late").length,Ab=L.filter(a=>a.status==="Absent").length,Lv=L.filter(a=>a.status==="Leave").length,T=P+Lt+Ab+Lv;return{P,Lt,Ab,Lv,T,p:T?Math.round(100*(P+Lt)/T):null}};
- const staffTile=()=>{const d=sp(sa.filter(a=>a.date===today())),mo2=sp(sa.filter(a=>mk(a.date)===cur)),N=(st||[]).filter(x=>x.status!=="Left").length;
-  return `<div class=tile data-go=staffatt tabindex=0 role=link><b>${d.p===null?"–":d.p+"%"}</b><span>Staff attendance · today<br>${d.T?`${d.P} present, ${d.Lt} late, ${d.Ab} absent, ${d.Lv} leave`:"Not marked yet today"}${N&&d.T?` (${d.T} of ${N} staff marked)`:""}<br>${mon(cur)}: ${mo2.p===null?"–":mo2.p+"%"}</span></div>`};
+ const staffTile=()=>staffTileHtml(staffCardInfo(sa,cur,today()),(st||[]).filter(x=>x.status!=="Left").length,cur,today());
  const finTiles=m=>`<div class="tile p"><b>${PKR(income(m))}</b><span>Income · ${mon(m)}</span></div><div class="tile n"><b>${PKR(exp(m))}</b><span>Expenses · ${mon(m)}</span></div><div class=tile><b>${PKR(income(m)-exp(m))}</b><span>Net · ${mon(m)}</span></div>`;
  $("#main").innerHTML=`<div class=bar><h2>Dashboard</h2></div><div class=tiles>
  <div class=tile><b>${pt.filter(p=>p.status==="Active").length}</b><span>Active clients</span></div>
@@ -157,36 +547,437 @@ async function dash(){
  ${can("fees")?`<div class="tile n" data-go=fees tabindex=0 role=link><b>${fe.filter(late).length}</b><span>Overdue fees · ${PKR(fe.filter(late).reduce((a,x)=>a+amt(x),0))}</span></div>`:""}
  ${fin?finTiles(cur):""}</div>
  ${fin?`<p style="color:var(--mut);font-size:13px">Tiles show ${mon(cur)} only. Fees counted by: <b>${{month:"fee month",date:"fee date",sub:"received date"}[BASIS]}</b> (change in Reports). Pending fees are not counted as income. The chart shows the last 6 months; full detail is in Reports.</p>`:""}
- ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}`}
+ ${fin?`<h3>Last 6 months: income (teal) vs expenses (red)</h3><div class=chart>${ms.map(m=>`<div><span><i style="height:${income(m)/mx*120}px"></i><i class=e style="height:${exp(m)/mx*120}px"></i></span>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>`:""}
+ ${staffChartHtml(sa,ms)}`}
 
 /* ---------- generic module ---------- */
+// ---------- Page top: heading + main buttons on one line, search and filters below ----------
+// title: the page name. actionsHtml: the main buttons (Add, Print...), shown at the right of the heading.
+function pageHeaderHtml(title, actionsHtml) {
+  return `<div class=pagehead><h2>${title}</h2><div class=headactions>${actionsHtml}</div></div>`;
+}
+
+// The heading of a list. Accounts draws its own heading and Add button (host is #sub),
+// so the list inside it gets none.
+function listHeaderHtml(host, title, addButtonHtml) {
+  if (host.id === "sub") {
+    return "";
+  }
+  return pageHeaderHtml(title, addButtonHtml);
+}
+
+// The line under the heading for search, filters and Show / hide.
+function toolsHtml(contentHtml) {
+  return `<div class="bar tools">${contentHtml}</div>`;
+}
+
+// ---------- Pop-up windows (one place for all of them) ----------
+// Make an empty pop-up. width is optional, for example "min(780px,96vw)".
+function newDialog(width) {
+  const dialog = document.createElement("dialog");
+  if (width) {
+    dialog.style.width = width;
+  }
+  return dialog;
+}
+
+// Show a pop-up that was filled with HTML. The button with id c is its Cancel button.
+function showDialog(dialog) {
+  document.body.appendChild(dialog);
+  dialog.showModal();
+  dialog.querySelector("#c").onclick = () => dialog.remove();
+}
+
+// ---------- Lists: choose which columns to show ----------
+// The columns a person hid are remembered in this browser, separately for each list.
+function hiddenColumnsOf(moduleName) {
+  try {
+    const saved = JSON.parse(localStorage.getItem("hopeHiddenColumns") || "{}");
+    if (saved[moduleName]) {
+      return saved[moduleName];
+    }
+  } catch (error) {
+    return [];
+  }
+  return [];
+}
+
+function saveHiddenColumns(moduleName, keys) {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem("hopeHiddenColumns") || "{}");
+  } catch (error) {
+    saved = {};
+  }
+  saved[moduleName] = keys;
+  try {
+    localStorage.setItem("hopeHiddenColumns", JSON.stringify(saved));
+  } catch (error) {
+    // The choice is just not remembered. That is fine.
+  }
+}
+
+// The columns to draw. At least one column always stays.
+function visibleColumns(moduleName, columns) {
+  const hidden = hiddenColumnsOf(moduleName);
+  const visible = columns.filter((key) => !hidden.includes(key));
+  if (visible.length === 0) {
+    return columns;
+  }
+  return visible;
+}
+
+function setColumnShown(moduleName, key, shown) {
+  const hidden = hiddenColumnsOf(moduleName).filter((other) => other !== key);
+  if (!shown) {
+    hidden.push(key);
+  }
+  saveHiddenColumns(moduleName, hidden);
+}
+
+// The "Columns" box: tick a column to show it, untick to hide it.
+// nameOf(key) gives the name written in the table header.
+function columnPickerHtml(moduleName, columns, nameOf) {
+  const visible = visibleColumns(moduleName, columns);
+  let boxes = "";
+  for (const key of columns) {
+    let checked = "";
+    if (visible.includes(key)) {
+      checked = " checked";
+    }
+    let locked = "";
+    if (visible.length === 1 && visible.includes(key)) {
+      locked = " disabled"; // the last column cannot be hidden
+    }
+    boxes = boxes + `<label class=colrow><input type=checkbox data-key="${esc(key)}"${checked}${locked}> ${esc(nameOf(key))}</label>`;
+  }
+  return `<details id=colpick class=colpick><summary>${iconHtml("columns")}<span>Show / hide</span></summary><div class=colbox>${boxes}<button class=g id=colall type=button>Show all</button></div></details>`;
+}
+
+// Connects the Show / hide box to its page. redraw() draws the page again;
+// the box is opened again afterwards so several columns can be ticked in a row.
+function wireColumnPicker(moduleName, redraw) {
+  const redrawAndReopen = async () => {
+    await redraw();
+    $("#colpick").open = true;
+  };
+  $("#colpick").onchange = (event) => {
+    setColumnShown(moduleName, event.target.dataset.key, event.target.checked);
+    redrawAndReopen();
+  };
+  $("#colall").onclick = () => {
+    saveHiddenColumns(moduleName, []);
+    redrawAndReopen();
+  };
+}
+
+// Close the Show / hide box when the person clicks anywhere outside it.
+document.addEventListener("click", (event) => {
+  const box = $("#colpick");
+  if (box && box.open && !box.contains(event.target)) {
+    box.open = false;
+  }
+});
+
+// ---------- Plain tables with Show / hide (Reports, Users) ----------
+// columns: a list of {key, label, cell(row)}. The action column (buttons) is always shown.
+function pickerForColumns(moduleName, columns) {
+  const keys = columns.map((column) => column.key);
+  const nameOf = (key) => columns.find((column) => column.key === key).label;
+  return columnPickerHtml(moduleName, keys, nameOf);
+}
+
+function shownColumns(moduleName, columns) {
+  const keys = visibleColumns(moduleName, columns.map((column) => column.key));
+  return columns.filter((column) => keys.includes(column.key));
+}
+
+// options: moduleName, columns, rows, action {head, cell(row)}, emptyText, bodyId
+function simpleTableHtml(options) {
+  const shown = shownColumns(options.moduleName, options.columns);
+  let head = "";
+  for (const column of shown) {
+    head = head + `<th>${column.label}</th>`;
+  }
+  head = head + `<th>${options.action.head}</th>`;
+  let body = "";
+  for (const row of options.rows) {
+    let cells = "";
+    for (const column of shown) {
+      cells = cells + `<td>${column.cell(row)}</td>`;
+    }
+    body = body + `<tr>${cells}<td>${options.action.cell(row)}</td></tr>`;
+  }
+  if (options.rows.length === 0) {
+    body = `<tr><td colspan=${shown.length + 1}>${options.emptyText}</td></tr>`;
+  }
+  return `<div class=wrap><table><thead><tr>${head}</tr></thead><tbody id=${options.bodyId}>${body}</tbody></table></div>`;
+}
+
+// ---------- Fees list: shorter column names ----------
+// The Fees table has many columns, so two long names are shortened in the table only.
+// The Add / Edit form keeps the full names. Empty text means "use the normal name".
+function shortColumnName(moduleName, key) {
+  if (moduleName !== "fees") {
+    return "";
+  }
+  if (key === "month") {
+    return "Fee month";
+  }
+  if (key === "sub") {
+    return "Submitted";
+  }
+  return "";
+}
+
+// ---------- Add / Edit form ----------
+// Wraps one form field (its label and its box) so the form can put 3 fields in one row.
+// A long text box takes the whole row.
+function fieldBox(key, type, html) {
+  let wide = "";
+  if (type === "textarea") {
+    wide = " wide";
+  }
+  return `<div class="fld${wide}">${html}</div>`;
+}
+
+// ---------- Attendance list: filters (month, one date, status) ----------
+// Clear every filter of the lists (used when the user opens a page from the menu).
+function resetListFilters() {
+  FM = "";
+  AM = "";
+  AD = "";
+  AS = "";
+}
+
+// True when the attendance row passes all three filters. Other lists are not filtered here.
+function passesAttendanceFilter(moduleName, row) {
+  if (moduleName !== "staffatt") {
+    return true;
+  }
+  if (AM !== "" && mk(row.date) !== AM) {
+    return false;
+  }
+  if (AD !== "" && row.date !== AD) {
+    return false;
+  }
+  if (AS !== "" && row.status !== AS) {
+    return false;
+  }
+  return true;
+}
+
+// The three filter boxes above the attendance list. Empty for other lists.
+function attendanceFiltersHtml(moduleName, rows) {
+  if (moduleName !== "staffatt") {
+    return "";
+  }
+  const months = [];
+  for (const row of rows) {
+    const month = mk(row.date);
+    if (month !== "" && !months.includes(month)) {
+      months.push(month);
+    }
+  }
+  months.sort().reverse();
+  if (AM !== "" && !months.includes(AM)) {
+    AM = "";
+  }
+  let monthOptions = `<option value="">All months</option>`;
+  for (const month of months) {
+    let selected = "";
+    if (month === AM) {
+      selected = " selected";
+    }
+    monthOptions = monthOptions + `<option value="${esc(month)}"${selected}>${esc(mon(month))}</option>`;
+  }
+  let statusOptions = `<option value="">All statuses</option>`;
+  for (const status of ["Present", "Absent", "Leave", "Late"]) {
+    let selected = "";
+    if (status === AS) {
+      selected = " selected";
+    }
+    statusOptions = statusOptions + `<option${selected}>${status}</option>`;
+  }
+  return `<select id=am aria-label="Filter by month" style="width:auto">${monthOptions}</select>
+    <input id=ad type=date value="${esc(AD)}" aria-label="Filter by date" style="width:auto">
+    <select id=ast aria-label="Filter by status" style="width:auto">${statusOptions}</select>`;
+}
+
+// ---------- Lists: pages (every list uses these) ----------
+// The month a row is listed under in the grouped lists (Fees, Income, Expense).
+function monthKeyFor(moduleName, row) {
+  if (moduleName === "fees") {
+    return feeMonthKey(row);
+  }
+  return mk(row.date) || "No month";
+}
+
+// Sort the same way a grouped list shows its rows (newest month first, then newest date),
+// so page 1 holds the top of the list and page 2 continues exactly after it.
+function sortForPages(moduleName, rows) {
+  const sorted = [...rows];
+  sorted.sort((a, b) => {
+    const monthOrder = monthKeyFor(moduleName, b).localeCompare(monthKeyFor(moduleName, a));
+    if (monthOrder !== 0) {
+      return monthOrder;
+    }
+    return String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt));
+  });
+  return sorted;
+}
+
+// How many pages are needed for this many rows (at least 1).
+function pageCount(total) {
+  return Math.max(1, Math.ceil(total / PAGE_SIZE));
+}
+
+// The rows of the current page. Grouped lists are sorted by month first.
+// Other lists are already in the right order (newest first).
+function rowsOfThisPage(moduleName, rows, grouped) {
+  PAGE = Math.min(PAGE, pageCount(rows.length));
+  const start = (PAGE - 1) * PAGE_SIZE;
+  let ordered = rows;
+  if (grouped) {
+    ordered = sortForPages(moduleName, rows);
+  }
+  return ordered.slice(start, start + PAGE_SIZE);
+}
+
+// How many rows came before this page (so row numbers keep counting on page 2, 3, ...).
+function pageOffset() {
+  return (PAGE - 1) * PAGE_SIZE;
+}
+
+// Month totals over ALL filtered rows, not only the rows of this page.
+function monthSums(rows, moduleName) {
+  const sums = {};
+  for (const row of rows) {
+    const key = monthKeyFor(moduleName, row);
+    if (!sums[key]) {
+      sums[key] = { total: 0, pending: 0, count: 0 };
+    }
+    sums[key].count = sums[key].count + 1;
+    sums[key].total = sums[key].total + amt(row);
+    if (!recd(row)) {
+      sums[key].pending = sums[key].pending + amt(row);
+    }
+  }
+  return sums;
+}
+
+// "Previous | Page 2 of 4 | Next" under the table. Empty when one page is enough.
+function pagerHtml(total, moduleName) {
+  const pages = pageCount(total);
+  let word = "records";
+  if (moduleName === "fees") {
+    word = "fees";
+  }
+  if (pages === 1) {
+    return "";
+  }
+  let previousOff = "";
+  if (PAGE === 1) {
+    previousOff = " disabled";
+  }
+  let nextOff = "";
+  if (PAGE === pages) {
+    nextOff = " disabled";
+  }
+  return `<button class=g data-p=${PAGE - 1}${previousOff}>Previous</button>
+    <span>Page ${PAGE} of ${pages} &nbsp;·&nbsp; ${total} ${word}</span>
+    <button class=g data-p=${PAGE + 1}${nextOff}>Next</button>`;
+}
+
+// The empty box the pager goes into.
+function pagerSlotHtml() {
+  return `<div id=pg class=pager></div>`;
+}
+
+// ---------- Fees list: filters ----------
+// The month a fee is listed under. It follows the "Fees counted by" setting.
+function feeMonthKey(fee) {
+  return fm(fee) || "No month";
+}
+
+// True when the row passes the month filter. Only the Fees list has this filter.
+// Which lists have the month filter: Fees and the Accounts lists (Income, Expense).
+function usesMonthFilter(moduleName) {
+  return moduleName === "fees" || M[moduleName].col === "ledger";
+}
+
+function passesMonthFilter(moduleName, row) {
+  if (!usesMonthFilter(moduleName) || FM === "") {
+    return true;
+  }
+  return monthKeyFor(moduleName, row) === FM;
+}
+
+// The month filter box: "All months" and every month that has a fee. Empty for other lists.
+function monthFilterHtml(moduleName, rows) {
+  if (!usesMonthFilter(moduleName)) {
+    return "";
+  }
+  const months = [];
+  for (const row of rows) {
+    const month = monthKeyFor(moduleName, row);
+    if (!months.includes(month)) {
+      months.push(month);
+    }
+  }
+  months.sort().reverse();
+  if (FM !== "" && !months.includes(FM)) {
+    FM = ""; // the chosen month is gone (for example the setting changed)
+  }
+  let options = `<option value="">All months</option>`;
+  for (const month of months) {
+    let label = month;
+    if (month !== "No month") {
+      label = mon(month);
+    }
+    let selected = "";
+    if (month === FM) {
+      selected = " selected";
+    }
+    options = options + `<option value="${esc(month)}"${selected}>${esc(label)}</option>`;
+  }
+  return `<select id=fm aria-label="Filter by month" style="width:auto">${options}</select>`;
+}
+
 async function crud(m,host=$("#main")){
  let cf=M[m];const col=cf.col||m,w=can(cf.perm||m,true),refs={};if(m==="patients"&&can("fees"))cf={...cf,cols:[...cf.cols,"dueNext","lastSub"]};
+ const COLS=visibleColumns(m,cf.cols);
  for(const f of cf.f)if(f[2]==="ref")refs[f[4]]=await load(f[4]);
  let rows=[...(await load(col))].filter(cf.flt||(()=>true)).sort((a,b)=>String(b.date||b.createdAt).localeCompare(String(a.date||a.createdAt)));
- const lbl=k=>({sno:"S.No",receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
+ const lbl=k=>shortColumnName(m,k)||({sno:"S.No",receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
  const X={};if(m==="patients"&&can("fees"))for(const x of await load("fees")){const o=X[x.patient]??={};if(x.due&&!x.sub&&(!o.dueNext||x.due<o.dueNext))o.dueNext=x.due;if(x.sub&&(!o.lastSub||x.sub>o.lastSub))o.lastSub=x.sub}
  const DUP={};let DN=0,DA=0;if(m==="fees"){const c={},K=r=>[r.patient,r.date,r.type,r.amount,r.month].join("|"),seen={};rows.forEach(r=>c[K(r)]=(c[K(r)]||0)+1);rows.forEach(r=>{const k=K(r);if(c[k]>1){DUP[r.id]=1;if(seen[k]){DN++;DA+=amt(r)}seen[k]=1}})}
- const grp=(L,H)=>{const G={};L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
-  return Object.keys(G).sort().reverse().map(k=>{const I=G[k],rs=I.map(i=>L[i]),tot=rs.reduce((a,r)=>a+amt(r),0),pn=rs.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0),n=cf.cols.length+1,nm=k==="No month"?k:esc(mon(k));
-   return `<tr class=mh><td colspan=${n}>${nm} · ${rs.length} ${m==="fees"?"fees":"records"}</td></tr>`+I.map(i=>H[i]).join("")+`<tr class=ms><td colspan=${n}>Total ${nm}: <b>${PKR(tot)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(tot-pn)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(pn)}</b></span>`:""}</td></tr>`}).join("")};
- const draw=q=>{const sf=m==="patients"?PS:"",L=rows.filter(r=>(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+ const grp=(L,H,ALL)=>{const G={},SUMS=monthSums(ALL,m);L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
+  return Object.keys(G).sort().reverse().map(k=>{const I=G[k],rs=I.map(i=>L[i]),tot=SUMS[k].total,pn=SUMS[k].pending,n=COLS.length+1,nm=k==="No month"?k:esc(mon(k));
+   return `<tr class=mh><td colspan=${n}>${nm} · ${SUMS[k].count} ${m==="fees"?"fees":"records"}</td></tr>`+I.map(i=>H[i]).join("")+`<tr class=ms><td colspan=${n}>Total ${nm}: <b>${PKR(tot)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(tot-pn)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(pn)}</b></span>`:""}</td></tr>`}).join("")};
+ const draw=(q,keepPage)=>{if(!keepPage)PAGE=1;const sf=m==="patients"?PS:"",L=rows.filter(r=>passesMonthFilter(m,r)&&passesAttendanceFilter(m,r)&&(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
   if($("#tot")&&(m==="fees"||cf.col==="ledger")){const OV=m==="fees"?L.filter(late):[];$("#tot").innerHTML=(OV.length?`<span style="color:#8f1d12">Overdue: <b>${OV.length}</b> fees (${PKR(OV.reduce((a,r)=>a+amt(r),0))})</span> &nbsp; `:"")+(DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:"")}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
   if(m==="fees"&&FP)L.sort((a,b)=>late(b)-late(a));
   const SN={};if(m==="fees"){const c={};L.forEach(r=>{const k=fm(r)||"No month";c[k]=(c[k]||0)+1;SN[r.id]=c[k]})}
-  const H=L.map((r,i)=>`<tr${m==="fees"&&!recd(r)?(late(r)?' class="pend over"':" class=pend"):""}>${m==="patients"?`<td>${i+1}</td>`:""}${cf.cols.map(k=>`<td>${k==="sno"?SN[r.id]:m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id}>Edit</button> <button class="s d" data-a=dl data-i=${r.id}>Delete</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(L,H):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`};
- host.innerHTML=`<div class=bar><h2>${cf.t}</h2><input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${m==="fees"?basisSel():""}${w?`<button id=add>Add</button>`:""}</div>${m==="patients"?`<div class=bar id=pts></div>`:""}
- <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${cf.cols.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
+  const SHOWN=rowsOfThisPage(m,L,m==="fees"||cf.col==="ledger"),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?(late(r)?' class="pend over"':" class=pend"):""}>${m==="patients"?`<td>${pageOffset()+i+1}</td>`:""}${COLS.map(k=>`<td>${k==="sno"?SN[r.id]:m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id} title="Edit" aria-label="Edit">${iconHtml("edit")}</button> <button class="s d" data-a=dl data-i=${r.id} title="Delete" aria-label="Delete">${iconHtml("trash")}</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length,m)};
+ host.innerHTML=`${listHeaderHtml(host,cf.t,w?`<button id=add>Add</button>`:"")}${toolsHtml(`<input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${attendanceFiltersHtml(m,rows)}${m==="fees"?basisSel():""}${columnPickerHtml(m,cf.cols,lbl)}`)}${m==="patients"?`<div class=bar id=pts></div>`:""}
+ <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${COLS.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${pagerSlotHtml()}${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
  const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
   if(cn("Not set"))T.push(["Not set","Status not set"]);else if(PS==="Not set")PS="Active";
   P.innerHTML=T.map(([z,l])=>`<button class="${PS===z?"":"g"}" data-s="${z}">${l} (${cn(z)})</button>`).join("")+`<span style="margin-left:auto;font-weight:700">Total clients: ${rows.length}</span>`};
  tabs();draw("");$("#q").oninput=e=>draw(e.target.value);
  if($("#fp"))$("#fp").onclick=()=>{FP=!FP;$("#fp").className=FP?"d":"g";draw($("#q").value)};
+ if($("#pg"))$("#pg").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled){PAGE=Number(b.dataset.p);draw($("#q").value,true)}};
+ if($("#fm"))$("#fm").onchange=e=>{FM=e.target.value;draw($("#q").value)};
+ if($("#am"))$("#am").onchange=e=>{AM=e.target.value;draw($("#q").value)};
+ if($("#ad"))$("#ad").onchange=e=>{AD=e.target.value;draw($("#q").value)};
+ if($("#ast"))$("#ast").onchange=e=>{AS=e.target.value;draw($("#q").value)};
+ wireColumnPicker(m,async()=>{const q=$("#q").value;await crud(m,host);$("#q").value=q;$("#q").dispatchEvent(new Event("input"))});
  if($("#pts"))$("#pts").onclick=e=>{const b=e.target.closest("button");if(b){PS=b.dataset.s;tabs();draw($("#q").value)}};
- const edit=rec=>{const d=document.createElement("dialog");
-  d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}${cf.f.map(([k,l,t,rq,o])=>`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${PV(k,rec)===x||PV(k,rec)&&nk(PV(k,rec))===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):k==="sub"&&!rec?today():""))}">`)).join("")}
+ const edit=rec=>{const d=newDialog();
+  d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}<div class=fields>${cf.f.map(([k,l,t,rq,o])=>fieldBox(k,t,`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${PV(k,rec)===x||PV(k,rec)&&nk(PV(k,rec))===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):k==="sub"&&!rec?today():""))}">`))).join("")}</div>
   <p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Save</button></div>`;
-  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  showDialog(d);
   const py=d.querySelector("#f_pay");if(m==="fees"&&py){const sh=()=>{const p=py.value==="Paid",u=py.value==="Unpaid";[["due",u],["sub",p],["method",p]].forEach(([k,on])=>{d.querySelector("#l_"+k).hidden=!on;d.querySelector("#f_"+k).hidden=!on})};py.onchange=sh;sh()}
   const st=d.querySelector("#f_status");if(m==="patients"&&st){const sh=()=>{const on=!!st.value&&st.value!=="Active";d.querySelector("#l_reason").hidden=!on;d.querySelector("#f_reason").hidden=!on};st.onchange=sh;sh()}
   const ct=d.querySelector("#ct");if(ct)ct.onchange=()=>{const n=ct.value==="New client";d.querySelector("#nw").hidden=!n;d.querySelector("#l_patient").hidden=n;d.querySelector("#f_patient").hidden=n};
@@ -210,17 +1001,20 @@ async function crud(m,host=$("#main")){
   if(a==="dl"&&confirm("Delete this record permanently?")){await deleteDoc(doc(db,col,r.id));delete CACHE[col];go()}
   if(a==="rc")printDoc("Receipt / Invoice "+r.receipt,`<table><tr><td>Receipt no.</td><td>${esc(r.receipt)}</td></tr><tr><td>Date</td><td>${esc(r.date)}</td></tr><tr><td>Due date</td><td>${esc(r.due)}</td></tr><tr><td>Submission date</td><td>${esc(r.sub)}</td></tr><tr><td>Fee for month</td><td>${esc(r.month?mon(r.month):"")}</td></tr><tr><td>Client</td><td>${esc(r.patient_n)}</td></tr><tr><td>For</td><td>${esc(r.type)} ${esc(r.note)}</td></tr><tr><td>Paid by</td><td>${esc(r.method)}</td></tr><tr><td><b>Amount received</b></td><td><b>${PKR(r.amount)}</b></td></tr></table><p style="margin-top:50px">Signature: ____________</p>`);
   if(a==="hs"){const F=(await load("fees")).filter(x=>x.patient===r.id).sort((a,b)=>String(b.month||String(b.date).slice(0,7)).localeCompare(String(a.month||String(a.date).slice(0,7))));
-   const st=x=>x.sub?"Paid":late(x)?"Overdue":x.due?"Pending":"Recorded",sum=L=>L.reduce((a,x)=>a+Number(x.amount||0),0),d=document.createElement("dialog");d.style.width="min(780px,96vw)";
+   const st=x=>x.sub?"Paid":late(x)?"Overdue":x.due?"Pending":"Recorded",sum=L=>L.reduce((a,x)=>a+Number(x.amount||0),0),d=newDialog("min(780px,96vw)");
    const tbl=`<div class=wrap><table><thead><tr><th>Month</th><th>Fee type</th><th>Amount</th><th>Due date</th><th>Submission date</th><th>Status</th></tr></thead><tbody>${F.map(x=>`<tr><td>${esc(mon(x.month||String(x.date).slice(0,7)))}</td><td>${esc(x.type)}</td><td>${PKR(x.amount)}</td><td>${esc(x.due)}</td><td>${esc(x.sub)}</td><td>${st(x)}</td></tr>`).join("")||"<tr><td colspan=6>No fee records yet.</td></tr>"}</tbody></table></div>`;
    d.innerHTML=`<h3 style="margin-top:0">Fee history: ${esc(r.name)}</h3>${tbl}<p><b>Total recorded: ${PKR(sum(F))}</b> &nbsp; Overdue: ${PKR(sum(F.filter(late)))}</p><div class=row><button class=g id=pr2>Print</button><button id=c>Close</button></div>`;
-   document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),tbl)}
+   showDialog(d);d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),tbl)}
   if(a==="pr"){const L=rows.filter(x=>x.patient===r.patient).sort((a,b)=>a.date.localeCompare(b.date));
    printDoc("Progress report: "+esc(r.patient_n),`<table><tr><th>Date</th><th>Goal</th><th>Activities</th><th>Score</th><th>Notes</th></tr>${L.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.goal)}</td><td>${esc(x.activity)}</td><td>${esc(x.score)}/100</td><td>${esc(x.notes)}</td></tr>`).join("")}</table>`)}}}
 
 /* ---------- accounts ---------- */
-let ACC="assess",PS="Active",FP=false;
+let ACC="assess",PS="Active",FP=false,FM="",AM="",AD="",AS="",PAGE=1;
+const PAGE_SIZE=10; // rows on one page of the Fees list
 async function acct(){
- $("#main").innerHTML=`<div class=bar><h2>Accounts</h2><button id=ta class="${ACC==="assess"?"":"g"}">Income</button><button id=te class="${ACC==="expense"?"":"g"}">Expense</button></div><div id=sub></div>`;
+ let addButton="";
+ if(can(M[ACC].perm||ACC,true)){addButton=`<button id=add>Add</button>`}
+ $("#main").innerHTML=`${pageHeaderHtml("Accounts",addButton)}<div class=bar><button id=ta class="${ACC==="assess"?"":"g"}">Income</button><button id=te class="${ACC==="expense"?"":"g"}">Expense</button></div><div id=sub></div>`;
  $("#ta").onclick=()=>{ACC="assess";acct()};$("#te").onclick=()=>{ACC="expense";acct()};
  await crud(ACC,$("#sub"))}
 
@@ -359,13 +1153,16 @@ async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
  const ms=Object.keys(T).sort().reverse(),tot=k=>ms.reduce((a,m)=>a+T[m][k],0),pend=fe.filter(x=>!recd(x)),pa=pend.reduce((a,x)=>a+amt(x),0);
- $("#main").innerHTML=`<div class=bar><h2>Monthly financial report</h2>${basisSel()}<button class=g id=pr>Print</button><button id=dw>Download</button></div>
- <div class=wrap><table><thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th><th>Details</th></tr></thead><tbody id=rb>${ms.map(m=>`<tr><td>${esc(m)}</td><td>${PKR(T[m].i)}</td><td>${PKR(T[m].e)}</td><td><b>${PKR(T[m].i-T[m].e)}</b></td><td><button class="s g" data-m="${esc(m)}" aria-label="Show details for ${esc(m)}">${EYE}</button></td></tr>`).join("")||"<tr><td colspan=5>No financial records yet.</td></tr>"}</tbody></table></div>
+ const RCOLS=[{key:"month",label:"Month",cell:m=>esc(m)},{key:"income",label:"Income",cell:m=>PKR(T[m].i)},{key:"expenses",label:"Expenses",cell:m=>PKR(T[m].e)},{key:"net",label:"Net",cell:m=>`<b>${PKR(T[m].i-T[m].e)}</b>`}];
+ const RTABLE=simpleTableHtml({moduleName:"reports",columns:RCOLS,rows:ms,action:{head:"Details",cell:m=>`<button class="s g" data-m="${esc(m)}" aria-label="Show details for ${esc(m)}">${EYE}</button>`},emptyText:"No financial records yet.",bodyId:"rb"});
+ $("#main").innerHTML=`${pageHeaderHtml("Monthly financial report",`<button class=g id=pr>Print</button><button id=dw>Download</button>`)}${toolsHtml(basisSel()+pickerForColumns("reports",RCOLS))}
+ ${RTABLE}
  <p style="color:var(--mut)">Fees are counted by the setting chosen above (fee month, fee date or received date). Only received fees count as income; fees with a due date but no submission date are pending and are not counted.${pend.length?` Pending now: <b>${pend.length}</b> fees, ${PKR(pa)}.`:""}</p>`;
+ wireColumnPicker("reports",reports);
  $("#rb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),nx=tr.nextElementSibling;
   if(nx&&nx.classList.contains("det")){nx.remove();return}
   const m=b.dataset.m,L=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=L.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=L.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
-  tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=5><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
+  tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=${shownColumns("reports",RCOLS).length+1}><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
  $("#pr").onclick = async () => {
   const choice = await askPrintOptions("Print report", "Print", ms);
@@ -402,9 +1199,9 @@ async function reports(){
   html = html + pendingHtml(pendingShown, pendingAmount);
   printDoc("Monthly financial report", html);
  };
- $("#dw").onclick=()=>{const d=document.createElement("dialog"),nm=m=>m==="No date"?m:mon(m);
+ $("#dw").onclick=()=>{const d=newDialog(),nm=m=>m==="No date"?m:mon(m);
   d.innerHTML=`<h3 style="margin-top:0">Download report (opens in Excel)</h3><label>Which month?</label><select id=dm><option value="*">All months</option>${ms.map(m=>`<option value="${esc(m)}">${esc(nm(m))}</option>`).join("")}</select><p style="color:var(--mut);font-size:13px">The file has every income and expense record of the month, with that month's total income, total expenses and net at the end.</p><div class=row><button class=g id=c>Cancel</button><button id=go>Download</button></div>`;
-  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  showDialog(d);
   d.querySelector("#go").onclick=()=>{const v=d.querySelector("#dm").value,out=[["Month","Date","Type","Source","Client","Details","Amount"].map(q).join(",")];
    (v==="*"?ms:[v]).forEach(m=>{const R=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=R.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=R.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
     R.forEach(x=>out.push([nm(m),x.d,x.t==="i"?"Income":"Expense",x.src,x.who,x.what,x.amt].map(q).join(",")));
@@ -415,14 +1212,17 @@ function dl(name,type,text){const a=document.createElement("a");a.href=URL.creat
 /* ---------- users & backup ---------- */
 async function users(){
  const U=await load("users");
- $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2><button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button></div>
- <div class=wrap><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"}</td></tr>`).join("")}</tbody></table></div>
+ const UCOLS=[{key:"name",label:"Name",cell:u=>esc(u.name)},{key:"email",label:"Email",cell:u=>esc(u.email)},{key:"role",label:"Role",cell:u=>esc(u.role)}];
+ const UTABLE=simpleTableHtml({moduleName:"users",columns:UCOLS,rows:U,action:{head:"",cell:u=>u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"},emptyText:"No users.",bodyId:"ub"});
+ $("#main").innerHTML=`${pageHeaderHtml("Users & backup",`<button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button>`)}${toolsHtml(pickerForColumns("users",UCOLS))}
+ ${UTABLE}
  <p style="color:var(--mut)">Daily automatic cloud backups are configured on Google Cloud (see README). This button saves an extra copy to your computer.</p>`;
+ wireColumnPicker("users",users);
  $("#bk").onclick=async()=>{const all={};for(const c of ["users","patients","appointments","fees","ledger","staff","progress"])all[c]=await fetchC(c);dl(`hope-backup-${today()}.json`,"application/json",JSON.stringify(all,null,1))};
  $("tbody").onclick=async e=>{const b=e.target.closest("button");if(b&&confirm("Remove this user's access?")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
- $("#add").onclick=()=>{const d=document.createElement("dialog");
+ $("#add").onclick=()=>{const d=newDialog();
   d.innerHTML=`<h3 style="margin-top:0">Add user</h3><label>Name</label><input id=n><label>Email</label><input id=e type=email><label>Temporary password (min 6)</label><input id=p><label>Role</label><select id=r>${Object.keys(PERM).map(r=>`<option>${r}</option>`)}</select><p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Create user</button></div>`;
-  document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
+  showDialog(d);
   d.querySelector("#sv").onclick=async()=>{try{const a2=getAuth(initializeApp(cfg,"s"+Date.now())),cr=await createUserWithEmailAndPassword(a2,d.querySelector("#e").value.trim(),d.querySelector("#p").value);
    await setDoc(doc(db,"users",cr.user.uid),{name:d.querySelector("#n").value,email:d.querySelector("#e").value.trim(),role:d.querySelector("#r").value,createdAt:new Date().toISOString()});await signOut(a2);delete CACHE.users;d.remove();go()}catch(x){d.querySelector("#er").textContent="Could not create user: check email and password."}}}}
 </script></body></html>

@@ -309,6 +309,210 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | 1. Deploy only from `main`, after a pull request. 2. Nobody deploys from a separate copy of the project. 3. Work on a branch, even for big changes. 4. Before any deploy, compare live with `main` |
 
+## Incident INC-011: Add / Edit form needed a scroll bar
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-011 |
+| Detected | 29 Dec 2026. The owner opened Edit on the Fees screen and saw a scroll bar |
+| Where | The Add / Edit pop-up (`edit` in `crud`) |
+| Impact | Staff had to scroll inside the pop-up to reach the Save button |
+| Root cause | The form stacked every field in one long column |
+| Fix | Fields now sit in a 3-column grid (2 columns on phones). Long text boxes use the full width. The pop-up is 780px wide |
+| Code | `crud` edit form, CSS `.fields`, `.fld.wide`; commit `7a985c8` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: no scroll bar for Fees, Clients, Staff, Appointments and Attendance at 1366x720 and 1280x600, and none on a phone. Save works |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Check every new form at a small laptop size before saving it |
+
+## Incident INC-012: No way to hide or show table columns
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-012 |
+| Detected | 29 Dec 2026. The owner asked for a way to hide a column such as Receipt # |
+| Where | Every table page (lists, Reports, Users) |
+| Impact | Tables were crowded. Staff could not remove columns they never use |
+| Root cause | Columns were fixed in the code |
+| Fix | A **Show / hide** button (with a columns icon) on every table page. The choice is remembered per list in the browser. The last column cannot be hidden. The box closes on an outside click. Built as shared functions (`columnPickerHtml`, `wireColumnPicker`, `simpleTableHtml`) so nothing is repeated |
+| Code | `public/index.html`; commits `8122b43`, `bd990b2`, `749888b` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: hide and show work, the choice stays after a reload, it is separate for each list, Show all works, all 9 table pages have the button, month bars and pages are fine |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | New pages must use `simpleTableHtml` so they get Show / hide for free |
+
+## Incident INC-013: The same pop-up code was copied in four places
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-013 |
+| Detected | 29 Dec 2026. The owner asked for no repeated code |
+| Where | The Edit / Add, Fee history, Download report and Add user pop-ups |
+| Impact | Any change to pop-up behaviour had to be made four times, and one could be missed |
+| Root cause | Each pop-up created and opened its own dialog by hand |
+| Fix | Two shared functions, `newDialog(width)` and `showDialog(dialog)`, used by all four pop-ups. A shared `fieldBox` builds each form field |
+| Code | `newDialog`, `showDialog`, `fieldBox`; commit `bf19f22` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: all four pop-ups open and Cancel closes them |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Use `newDialog` for every new pop-up |
+
+## Incident INC-014: Top of each list page was crowded
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-014 |
+| Detected | 29 Dec 2026. The owner pointed at the Fees page: the heading sat in the middle of the buttons and filters |
+| Where | The top of every list, Reports and Users page |
+| Impact | The heading wrapped, buttons and filters were mixed, and the page was hard to read |
+| Root cause | Heading, search, filters and buttons were all in one row |
+| Fix | Row one: the heading with the main buttons (Add, Print / Download, Backup / Add user). Row two: search and filters, with Show / hide at the right. Shared functions `pageHeaderHtml`, `toolsHtml`, `listHeaderHtml` |
+| Code | `public/index.html`; commit `670fabb` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: the heading stays on one line on all 8 pages at 1366, 1280 and 390 pixels. Search, Add, Download and Add user work |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Build new pages with `pageHeaderHtml` and `toolsHtml` |
+
+## Incident INC-015: Accounts page layout was unclear
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-015 |
+| Detected | 29 Dec 2026. The owner said Add should be on top and Income / Expense below |
+| Where | The Accounts page (`acct`) |
+| Impact | Two headings and the Add button were in a confusing place |
+| Root cause | The Accounts page repeated the heading inside the list |
+| Fix | One heading, Add at the right, the Income / Expense switch below it |
+| Code | `acct`, `listHeaderHtml`; commit `f77379b` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: one heading, Add opens in both Income and Expense, the switch works |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Use `listHeaderHtml` so an embedded list never repeats the heading |
+
+## Incident INC-016: Accounts had no month filter
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-016 |
+| Detected | 29 Dec 2026. The owner said Accounts should be filtered by month like Fees |
+| Where | Accounts (Income and Expense) |
+| Impact | Staff could not look at one month of income or expenses |
+| Root cause | Only Fees had a month filter |
+| Fix | The month filter works for Fees and for any list that uses the ledger (`usesMonthFilter`) |
+| Code | `usesMonthFilter`, `monthKeyFor`; commit `0ef584c` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: Income shows Dec / Nov, Expense shows Dec / Oct, Fees is unchanged |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Ask `usesMonthFilter` instead of checking page names |
+
+## Incident INC-017: Signing out left the old page in the address
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-017 |
+| Detected | 29 Dec 2026. The owner signed out and the address still said `#appointments` |
+| Where | `signOutNow()` |
+| Impact | The next person to sign in could land on the previous person's page, and the old address stayed visible |
+| Root cause | Sign out did not clear the address |
+| Fix | `signOutNow()` clears the part after the `#`, then signs out |
+| Code | `signOutNow`; commit `c0cabd7` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: the address goes from `/#appointments` to `/` after sign out |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Clear the address whenever the session ends |
+
+## Incident INC-018: Sign in had no password eye and no Remember me
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-018 |
+| Detected | 29 Dec 2026. The owner asked for an eye button and a Remember me tick box |
+| Where | The sign-in screen |
+| Impact | Staff could not see what they typed. Shared computers stayed signed in, with no choice |
+| Root cause | The first sign-in screen only had the basics |
+| Fix | An eye button shows or hides the password. Remember me is ticked by default. Ticked keeps the sign-in after the browser closes, unticked ends it when the tab closes |
+| Code | `passwordFieldHtml`, `wirePasswordEye`, `persistenceFor`; commit `06171b7` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: the eye works. Ticked stays signed in in a new tab. Unticked is signed out in a new tab. A wrong password shows a clear message |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Remember me stays visible on the sign-in page |
+
+## Incident INC-019: No loading feedback, and a blank page while data loaded
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-019 |
+| Detected | 29 Dec 2026. The owner saw lag with nothing on screen, and asked for a loading bar and a skeleton |
+| Where | The whole app (every Firebase call) |
+| Impact | Staff could not tell if the app was working or frozen |
+| Root cause | The app waited for the data with no sign of progress |
+| Fix | A thin progress bar at the top for every Firebase call (`withBusy`), a loading screen, "Signing in…" on the button, and a grey skeleton page while data arrives. The wait itself is the whole list being fetched, so real paging is only needed if data grows very big |
+| Code | `withBusy`, `loadingScreenHtml`, `skeletonHtml`, `READY`; commits `83a42d1`, `6000085` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database with the network slowed on purpose: the bar and the skeleton appeared and went away when data arrived. No errors |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Every new Firebase call must go through the busy wrappers |
+
+## Incident INC-020: Sign in page looked plain
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-020 |
+| Detected | 29 Dec 2026. The owner said the page was boring and asked for something more creative, then on 30 Dec said the moving waves looked odd and the logo should not move |
+| Where | The sign-in screen |
+| Impact | The first impression of the app was dull |
+| Root cause | The page was only a form |
+| Fix | A split page: a coloured side with the logo, a tagline and a short list of what the ERP has (appearing one after another), and a form side with a time-of-day greeting. The sound waves and the moving logo were removed on 30 Dec 2026 at the owner's request |
+| Code | `loginBrandHtml`, `featureListHtml`, `loginFormHtml`, `greetingText`; commits `b42003a`, `402c80c`, `8c56cc3` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 and 30 Dec 2026 on a fake database: desktop and phone looked fine, the logo does not move, the three points appear one by one, no errors |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Keep sign-in motion small and calm |
+
+## Incident INC-021: Dashboard had no staff attendance chart
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-021 |
+| Detected | 29 Dec 2026. The owner wanted to see staff attendance over time |
+| Where | The Dashboard (`dash`) |
+| Impact | Nobody could see how often staff were present or late |
+| Root cause | Only today's attendance was shown |
+| Fix | A monthly chart for the last 6 months (present and late as a percent). Months with no data show a dash |
+| Code | `staffChartHtml`; commit `15223df` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: Oct 75%, Nov 50%, Dec 90%, other months a dash |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Check the chart after changing how attendance is saved |
+
+## Incident INC-022: The UI branch clashed with the live changes on `main`
+*Added: 30 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-022 |
+| Detected | 30 Dec 2026. 30 Dec 2026, when `main` (with the colleague's live changes) was merged into this branch |
+| Where | The fees list, the Edit form and the Reports print button in `public/index.html` |
+| Impact | Without a fix, the new design would have removed Payment status, S.No and overdue highlighting, or the print box |
+| Root cause | Both branches changed the same long lines. See INC-010 |
+| Fix | `main` was merged into this branch and the clash was fixed by hand. The new design keeps Payment status (Paid / Unpaid), S.No, the overdue highlight and the new print box |
+| Code | `crud` (list and edit form), the Reports print button; commit `b3392e8` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 30 Dec 2026 on a fake database: S.No, Payment status, Overdue, Edit form Paid / Unpaid fields, Pending only, print box and Show / hide all work, no errors |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Merge `main` into a long branch often, so clashes stay small |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
