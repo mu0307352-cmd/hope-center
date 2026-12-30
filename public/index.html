@@ -82,6 +82,7 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .colrow{display:flex;align-items:center;gap:8px;padding:4px 2px;white-space:nowrap}.colbox input{width:auto}.colbox button{width:100%;margin-top:8px}
 .pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:14px 0}.pager:empty{display:none}
 .pend td{background:#fdecea;color:#b42318}
+.over td{background:#f8c9c3;font-weight:700;color:#8f1d12}
 .det td{background:#f7fafb;white-space:normal}tfoot td{background:#eaf1f3}
 </style></head><body>
 <div id="busybar"></div>
@@ -100,7 +101,7 @@ const DIAG=["Autism Spectrum Disorder (ASD)", "Attention-Deficit/Hyperactivity D
 const M={
  patients:{t:"Clients",f:[["name","Full name","text",1],["age","Age","number"],["gender","Gender","select",0,["Male","Female"]],["phone","Phone","tel"],["guardian","Guardian","text"],["address","Address","text"],["diagnosis","Diagnosis","select",0,DIAG],["status","Status","select",1,["Active","Discharged","Child on leave"]],["reason","Reason / comments (why discharged or on leave)","textarea"]],cols:["name","age","phone","diagnosis","status","reason"]},
  appointments:{t:"Appointments & attendance",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["time","Time","time"],["therapist","Therapist","text"],["status","Attendance","select",1,["Scheduled","Attended","Absent","Cancelled"]]],cols:["date","time","patient","therapist","status"]},
- fees:{t:"Fees, invoices & receipts",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["month","Fee for the month of","month"],["due","Due date","date"],["sub","Submission date","date"],["type","Fee type","select",1,["Monthly fee","Admission fee","Comprehensive assessment fee","General assessment fee","Others"]],["amount","Amount (Rs)","number",1],["method","Paid by","select",0,["Cash","Bank transfer","Easypaisa/JazzCash"]],["note","Note","text"]],cols:["receipt","date","patient","type","month","amount","due","sub","method"]},
+ fees:{t:"Fees, invoices & receipts",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["month","Fee for the month of","month"],["pay","Payment status","select",1,["Paid","Unpaid"]],["due","Due date","date"],["sub","Submission date","date"],["type","Fee type","select",1,["Monthly fee","Admission fee","Comprehensive assessment fee","General assessment fee","Others"]],["amount","Amount (Rs)","number",1],["method","Paid by","select",0,["Cash","Bank transfer","Easypaisa/JazzCash"]],["note","Note","text"]],cols:["receipt","sno","date","patient","type","month","amount","pay","due","sub","method"]},
  ledger:{t:"Income & expenses",f:[["date","Date","date",1],["kind","Type","select",1,["Income from fee","Income from assessment","Income from general assessment","Other expenses"]],["category","Category","select",0,["Salary","Rent","Utilities","Equipment","Supplies","Donation","Other"]],["desc","Description","text"],["amount","Amount (Rs)","number",1]],cols:["date","kind","category","desc","amount"]},
  staff:{t:"Staff & interns",f:[["name","Name","text",1],["kind","Type","select",1,["Staff","Intern"]],["role","Role / department","text"],["phone","Phone","tel"],["salary","Salary / stipend","number"],["start","Start date","date"],["end","End date","date"],["status","Status","select",0,["Active","Left"]]],cols:["name","kind","role","phone","salary","status"]},
  progress:{t:"Client progress reports",f:[["patient","Client","ref",1,"patients"],["date","Date","date",1],["therapist","Therapist","text"],["goal","Therapy goal","text"],["activity","Activities done","textarea"],["score","Progress score (1-100)","number",1],["notes","Notes / home plan","textarea"]],cols:["date","patient","goal","score","therapist"]},
@@ -193,9 +194,9 @@ const EYE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c
 const PH=r=>r.phone?`<span data-ph>••••••••</span> <button class="s g" data-a=ey data-i=${r.id} aria-label="Show or hide number" title="Show / hide number">${EYE}</button>`:"";
 const late=r=>!!(r.due&&!r.sub&&r.due<today());
 const mon=v=>{const [y,m]=String(v).split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"short",year:"numeric"})};
-const fmt=(r,k)=>k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.reason||"").slice(0,40))}${String(r.reason||"").length>40?"…":""}</span>`:k==="month"&&r.month?esc(mon(r.month)):k==="due"&&late(r)?`<span class="pill Absent">Overdue</span> ${esc(r.due)}`:k==="due"&&!recd(r)?`<span class="pill Absent">Pending</span> ${esc(r.due)}`:k==="kind"?esc(kindName(r.kind)):k==="amount"||k==="salary"?PKR(r[k]):k==="status"?`<span class="pill ${esc(r[k])}">${esc(r[k])}</span>`:esc(val(r,k));
+const fmt=(r,k)=>k==="pay"?`<span class="pill ${PV("pay",r)==="Paid"?"Present":"Absent"}">${PV("pay",r)}</span>`:k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.reason||"").slice(0,40))}${String(r.reason||"").length>40?"…":""}</span>`:k==="month"&&r.month?esc(mon(r.month)):k==="due"&&late(r)?`<span class="pill Absent">Overdue · ${Math.max(1,Math.round((new Date(today())-new Date(r.due))/864e5))} days</span> ${esc(r.due)}`:k==="due"&&!recd(r)?`<span class="pill Absent">Pending</span> ${esc(r.due)}`:k==="kind"?esc(kindName(r.kind)):k==="amount"||k==="salary"?PKR(r[k]):k==="status"?`<span class="pill ${esc(r[k])}">${esc(r[k])}</span>`:esc(val(r,k));
 
-function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
+function printDoc(title,body){const w=open("","_blank");w.document.write(`<!doctype html><meta charset="utf-8"><title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin+location.pathname.replace(/[^/]*$/,"")}logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
 
 /* ---------- login ---------- */
 // A password box with an eye button that shows or hides what was typed.
@@ -421,7 +422,8 @@ let BASIS=(()=>{try{return localStorage.getItem("hopeBasis")||"month"}catch(e){r
 const fm=x=>String((BASIS==="sub"?x.sub||x.date:BASIS==="date"?x.date:x.month||x.date)||"").slice(0,7);
 const basisSel=()=>`<label style="color:var(--mut);font-size:13px">Fees counted by <select data-basis aria-label="Count fees by" style="width:auto"><option value="month" ${BASIS==="month"?"selected":""}>Fee month</option><option value="date" ${BASIS==="date"?"selected":""}>Fee date</option><option value="sub" ${BASIS==="sub"?"selected":""}>Received date</option></select></label>`;
 const amt=x=>Number(String(x.amount??0).replace(/,/g,""))||0;
-const recd=x=>!(x.due&&!x.sub);
+const PV=(k,r)=>k==="pay"?(r?(r.pay||(r.due&&!r.sub?"Unpaid":"Paid")):"Paid"):r?.[k];
+const recd=x=>x.pay?x.pay==="Paid":!(x.due&&!x.sub);
 const money=(fe,lg)=>[...fe.filter(recd).map(x=>({m:fm(x),d:x.sub||x.date||"",t:"i",src:"Fee",who:x.patient_n||"",what:[x.type,x.month?mon(x.month):"",x.receipt].filter(Boolean).join(" · "),amt:amt(x)})),...lg.map(x=>({m:mk(x.date),d:x.date||"",t:isExp(x)?"e":"i",src:isExp(x)?"Expense":(kindName(x.kind)||"Income"),who:x.patient_n||"",what:[x.category,x.desc].filter(Boolean).join(" · "),amt:amt(x)}))];
 // ---------- Dashboard: staff attendance card ----------
 // Counts Present / Late / Absent / Leave in a list of attendance rows.
@@ -947,15 +949,17 @@ async function crud(m,host=$("#main")){
  const COLS=visibleColumns(m,cf.cols);
  for(const f of cf.f)if(f[2]==="ref")refs[f[4]]=await load(f[4]);
  let rows=[...(await load(col))].filter(cf.flt||(()=>true)).sort((a,b)=>String(b.date||b.createdAt).localeCompare(String(a.date||a.createdAt)));
- const lbl=k=>shortColumnName(m,k)||({receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
+ const lbl=k=>shortColumnName(m,k)||({sno:"S.No",receipt:"Receipt #",dueNext:"Fee due date",lastSub:"Last submission"})[k]||(cf.f.find(f=>f[0]===k)||[0,k])[1];
  const X={};if(m==="patients"&&can("fees"))for(const x of await load("fees")){const o=X[x.patient]??={};if(x.due&&!x.sub&&(!o.dueNext||x.due<o.dueNext))o.dueNext=x.due;if(x.sub&&(!o.lastSub||x.sub>o.lastSub))o.lastSub=x.sub}
  const DUP={};let DN=0,DA=0;if(m==="fees"){const c={},K=r=>[r.patient,r.date,r.type,r.amount,r.month].join("|"),seen={};rows.forEach(r=>c[K(r)]=(c[K(r)]||0)+1);rows.forEach(r=>{const k=K(r);if(c[k]>1){DUP[r.id]=1;if(seen[k]){DN++;DA+=amt(r)}seen[k]=1}})}
  const grp=(L,H,ALL)=>{const G={},SUMS=monthSums(ALL,m);L.forEach((r,i)=>{const k=(m==="fees"?fm(r):mk(r.date))||"No month";(G[k]??=[]).push(i)});
   return Object.keys(G).sort().reverse().map(k=>{const I=G[k],rs=I.map(i=>L[i]),tot=SUMS[k].total,pn=SUMS[k].pending,n=COLS.length+1,nm=k==="No month"?k:esc(mon(k));
    return `<tr class=mh><td colspan=${n}>${nm} · ${SUMS[k].count} ${m==="fees"?"fees":"records"}</td></tr>`+I.map(i=>H[i]).join("")+`<tr class=ms><td colspan=${n}>Total ${nm}: <b>${PKR(tot)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(tot-pn)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(pn)}</b></span>`:""}</td></tr>`}).join("")};
  const draw=(q,keepPage)=>{if(!keepPage)PAGE=1;const sf=m==="patients"?PS:"",L=rows.filter(r=>passesMonthFilter(m,r)&&passesAttendanceFilter(m,r)&&(m!=="fees"||!FP||!recd(r))&&(!sf||(sf==="Not set"?!KS.includes(r.status):r.status===sf))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
-  if($("#tot")&&(m==="fees"||cf.col==="ledger")){$("#tot").innerHTML=DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:""}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
-  const SHOWN=rowsOfThisPage(m,L,m==="fees"||cf.col==="ledger"),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?" class=pend":""}>${m==="patients"?`<td>${pageOffset()+i+1}</td>`:""}${COLS.map(k=>`<td>${m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id} title="Edit" aria-label="Edit">${iconHtml("edit")}</button> <button class="s d" data-a=dl data-i=${r.id} title="Delete" aria-label="Delete">${iconHtml("trash")}</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length,m)};
+  if($("#tot")&&(m==="fees"||cf.col==="ledger")){const OV=m==="fees"?L.filter(late):[];$("#tot").innerHTML=(OV.length?`<span style="color:#8f1d12">Overdue: <b>${OV.length}</b> fees (${PKR(OV.reduce((a,r)=>a+amt(r),0))})</span> &nbsp; `:"")+(DN?`<span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)}) — check and delete the extra entries</span>`:"")}else if($("#tot")){const S=L.reduce((a,r)=>a+amt(r),0),P=m==="fees"?L.filter(r=>!recd(r)).reduce((a,r)=>a+amt(r),0):0;$("#tot").innerHTML=`Total (${L.length} records): <b>${PKR(S)}</b>${m==="fees"?` &nbsp;·&nbsp; Received: <b>${PKR(S-P)}</b> &nbsp;·&nbsp; <span style="color:var(--warn)">Pending: <b>${PKR(P)}</b></span>`:""}${m==="fees"&&DN?` &nbsp;·&nbsp; <span style="color:var(--warn)">Possible duplicates: <b>${DN}</b> (${PKR(DA)})</span>`:""}`}
+  if(m==="fees"&&FP)L.sort((a,b)=>late(b)-late(a));
+  const SN={};if(m==="fees"){const c={};L.forEach(r=>{const k=fm(r)||"No month";c[k]=(c[k]||0)+1;SN[r.id]=c[k]})}
+  const SHOWN=rowsOfThisPage(m,L,m==="fees"||cf.col==="ledger"),H=SHOWN.map((r,i)=>`<tr${m==="fees"&&!recd(r)?(late(r)?' class="pend over"':" class=pend"):""}>${m==="patients"?`<td>${pageOffset()+i+1}</td>`:""}${COLS.map(k=>`<td>${k==="sno"?SN[r.id]:m==="fees"&&k==="receipt"&&DUP[r.id]?fmt(r,k)+' <span class="pill Absent" title="Same client, date, type, month and amount appear more than once">Duplicate?</span>':m==="staff"&&k==="phone"?PH(r):k==="dueNext"&&X[r.id]?.dueNext?`<b style="color:var(--warn)">${esc(X[r.id].dueNext)}</b>`:k==="dueNext"||k==="lastSub"?esc(X[r.id]?.[k]||""):fmt(r,k)}</td>`).join("")}<td>${m==="fees"?`<button class="s g" data-a=rc data-i=${r.id}>Receipt</button> `:""}${m==="patients"&&can("fees")?`<button class="s g" data-a=hs data-i=${r.id}>Fee history</button> `:""}${m==="progress"?`<button class="s g" data-a=pr data-i=${r.id}>Print report</button> `:""}${w?`<button class="s g" data-a=ed data-i=${r.id} title="Edit" aria-label="Edit">${iconHtml("edit")}</button> <button class="s d" data-a=dl data-i=${r.id} title="Delete" aria-label="Delete">${iconHtml("trash")}</button>`:""}</td></tr>`);$("#tb").innerHTML=(m==="fees"||cf.col==="ledger"?grp(SHOWN,H,L):H.join(""))||`<tr><td colspan=9>Nothing here yet.${w?" Use “Add” to create the first record.":""}</td></tr>`;if($("#pg"))$("#pg").innerHTML=pagerHtml(L.length,m)};
  host.innerHTML=`${listHeaderHtml(host,cf.t,w?`<button id=add>Add</button>`:"")}${toolsHtml(`<input id=q placeholder="Search…" aria-label=Search>${m==="fees"?`<button id=fp class="${FP?"d":"g"}">Pending only</button>`:""}${monthFilterHtml(m,rows)}${attendanceFiltersHtml(m,rows)}${m==="fees"?basisSel():""}${columnPickerHtml(m,cf.cols,lbl)}`)}${m==="patients"?`<div class=bar id=pts></div>`:""}
  <div class=wrap><table><thead><tr>${m==="patients"?"<th>#</th>":""}${COLS.map(k=>`<th>${lbl(k)}</th>`).join("")}<th></th></tr></thead><tbody id=tb></tbody></table></div>${pagerSlotHtml()}${cf.cols.includes("amount")?`<div id=tot class=tot></div>`:""}`;
  const tabs=()=>{const P=$("#pts");if(!P)return;const cn=z=>rows.filter(r=>z==="Not set"?!KS.includes(r.status):r.status===z).length,T=[["Active","Active"],["Discharged","Discharged"],["Child on leave","Child on leave"]];
@@ -971,9 +975,10 @@ async function crud(m,host=$("#main")){
  wireColumnPicker(m,async()=>{const q=$("#q").value;await crud(m,host);$("#q").value=q;$("#q").dispatchEvent(new Event("input"))});
  if($("#pts"))$("#pts").onclick=e=>{const b=e.target.closest("button");if(b){PS=b.dataset.s;tabs();draw($("#q").value)}};
  const edit=rec=>{const d=newDialog();
-  d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}<div class=fields>${cf.f.map(([k,l,t,rq,o])=>fieldBox(k,t,`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${rec?.[k]===x||rec?.[k]&&nk(rec[k])===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):""))}">`))).join("")}</div>
+  d.innerHTML=`<h3 style="margin-top:0">${rec?"Edit":"Add"} record</h3>${m==="appointments"&&!rec&&can("patients",true)?NEWC:""}<div class=fields>${cf.f.map(([k,l,t,rq,o])=>fieldBox(k,t,`<label id=l_${k}>${l}${rq?" *":""}</label>`+(t==="select"?`<select id=f_${k}><option value="">–</option>${o.map(x=>`<option ${PV(k,rec)===x||PV(k,rec)&&nk(PV(k,rec))===nk(x)?"selected":""}>${x}</option>`)}</select>`:t==="ref"?`<select id=f_${k}><option value="">–</option>${refs[o].map(x=>`<option value=${x.id} ${rec?.[k]===x.id?"selected":""}>${esc(x.name)}</option>`)}</select>`:t==="textarea"?`<textarea id=f_${k} rows=3>${esc(rec?.[k])}</textarea>`:`<input id=f_${k} type=${t} value="${esc(rec?.[k]??(k==="date"?today():k==="month"&&!rec?today().slice(0,7):k==="sub"&&!rec?today():""))}">`))).join("")}</div>
   <p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Save</button></div>`;
   showDialog(d);
+  const py=d.querySelector("#f_pay");if(m==="fees"&&py){const sh=()=>{const p=py.value==="Paid",u=py.value==="Unpaid";[["due",u],["sub",p],["method",p]].forEach(([k,on])=>{d.querySelector("#l_"+k).hidden=!on;d.querySelector("#f_"+k).hidden=!on})};py.onchange=sh;sh()}
   const st=d.querySelector("#f_status");if(m==="patients"&&st){const sh=()=>{const on=!!st.value&&st.value!=="Active";d.querySelector("#l_reason").hidden=!on;d.querySelector("#f_reason").hidden=!on};st.onchange=sh;sh()}
   const ct=d.querySelector("#ct");if(ct)ct.onchange=()=>{const n=ct.value==="New client";d.querySelector("#nw").hidden=!n;d.querySelector("#l_patient").hidden=n;d.querySelector("#f_patient").hidden=n};
   d.querySelector("#sv").onclick=async()=>{const o={},E=d.querySelector("#er"),isNew=!rec&&d.querySelector("#ct")?.value==="New client";
@@ -982,7 +987,9 @@ async function crud(m,host=$("#main")){
     if(m==="patients"&&k==="reason"){const sv=d.querySelector("#f_status").value;if(sv&&sv!=="Active"&&!v&&!(rec&&rec.status===sv))return E.textContent="Please type the reason / comments."}
     if(k==="score"&&v&&(v<1||v>100))return E.textContent="Score must be between 1 and 100.";
     if(m==="fees"&&!rec&&k==="month"&&!v&&d.querySelector("#f_type").value==="Monthly fee")return E.textContent="Please select the month this fee is for.";
+    if(m==="fees"){const pv=d.querySelector("#f_pay").value;if(k==="due"&&pv==="Unpaid"&&!v)return E.textContent="Please select the due date for this unpaid fee.";if(k==="sub"&&pv==="Paid"&&!rec&&!v)return E.textContent="Please select the submission date."}
     o[k]=t==="number"&&v!==""?Number(v):v;if(m==="patients"&&k==="reason"&&d.querySelector("#f_status").value==="Active")o[k]="";if(t==="ref")o[k+"_n"]=(refs[x].find(r=>r.id===v)||{}).name||""}
+   if(m==="fees"&&o.pay==="Unpaid"){o.sub="";o.method=""}
    Object.assign(o,cf.fixed||{});if(rec)Object.assign(o,{updatedBy:me.uid});else{Object.assign(o,{createdAt:new Date().toISOString(),createdBy:me.uid});if(m==="fees")o.receipt=await nextR()}
    const sv=d.querySelector("#sv");sv.disabled=true;sv.textContent="Saving…";
    try{if(isNew){const n=d.querySelector("#nn").value.trim(),r=await addDoc(collection(db,"patients"),{name:n,phone:d.querySelector("#np").value.trim(),status:"Active",createdAt:new Date().toISOString(),createdBy:me.uid});o.patient=r.id;o.patient_n=n;delete CACHE.patients}
@@ -1012,6 +1019,136 @@ async function acct(){
  await crud(ACC,$("#sub"))}
 
 /* ---------- reports ---------- */
+
+// A readable month name ("No date" stays as it is).
+function monthName(month) {
+  if (month === "No date") {
+    return month;
+  }
+  return mon(month);
+}
+
+// The HTML for ONE month: a table of every record, then the three totals.
+function monthReportHtml(month, records) {
+  let income = 0;
+  let expenses = 0;
+  let rows = "";
+  let serialNumber = 0;
+  for (const record of records) {
+    serialNumber = serialNumber + 1;
+    let typeLabel = "Income";
+    if (record.t === "e") {
+      typeLabel = "Expense";
+      expenses = expenses + record.amt;
+    } else {
+      income = income + record.amt;
+    }
+    rows = rows + `<tr><td>${serialNumber}</td><td>${esc(record.d)}</td><td>${typeLabel}</td><td>${esc(record.src)}</td>
+      <td>${esc(record.who)}</td><td>${esc(record.what)}</td><td>${PKR(record.amt)}</td></tr>`;
+  }
+  return `<div class="month"><h2>${esc(monthName(month))}</h2>
+    <table><thead><tr><th>#</th><th>Received / paid on</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p></div>`;
+}
+
+// Asks "which month?" and "which order?".
+// It answers { month, order } or null (cancelled).
+// month is "*" (all months) or one month. order is "asc" (oldest first) or "desc" (newest first).
+function askPrintOptions(title, buttonText, months) {
+  return new Promise((resolve) => {
+    const box = document.createElement("dialog");
+    let options = `<option value="*">All months</option>`;
+    for (const month of months) {
+      options = options + `<option value="${esc(month)}">${esc(monthName(month))}</option>`;
+    }
+    box.innerHTML = `<h3 style="margin-top:0">${esc(title)}</h3><label>Which month?</label>
+      <select id=pick>${options}</select>
+      <label>Order</label>
+      <select id=order>
+        <option value="asc">Oldest first (ascending)</option>
+        <option value="desc">Newest first (descending)</option>
+      </select>
+      <div class=row><button class=g id=no>Cancel</button><button id=yes>${esc(buttonText)}</button></div>`;
+    document.body.appendChild(box);
+    box.showModal();
+    const finish = (answer) => {
+      box.remove();
+      resolve(answer);
+    };
+    box.querySelector("#yes").onclick = () => finish({
+      month: box.querySelector("#pick").value,
+      order: box.querySelector("#order").value,
+    });
+    box.querySelector("#no").onclick = () => finish(null);
+    box.addEventListener("cancel", () => finish(null));
+  });
+}
+
+// The small notes printed at the top of a report.
+function topNotesHtml() {
+  const basisNames = { month: "fee month", date: "fee date", sub: "received date" };
+  const printedAt = today() + " " + new Date().toTimeString().slice(0, 5);
+  // Every month after the first starts on a new page.
+  const pageBreak = "<style>.month + .month { page-break-before: always; }</style>";
+  return pageBreak + `<p style="color:#555;font-size:13px">The month of a fee follows the setting below, so its date can be in another month. Dates are the day the money was received or paid.<br>Printed on: <b>${printedAt}</b><br>Fees counted by: <b>${basisNames[BASIS]}</b></p>`;
+}
+
+// Totals for all the records that were printed (used when more than one month is printed).
+function grandTotalHtml(allRecords) {
+  let income = 0;
+  let expenses = 0;
+  for (const record of allRecords) {
+    if (record.t === "e") {
+      expenses = expenses + record.amt;
+    } else {
+      income = income + record.amt;
+    }
+  }
+  return `<h2>Grand total</h2>
+    <p>Total income: <b>${PKR(income)}</b><br>Total expenses: <b>${PKR(expenses)}</b><br>Net: <b>${PKR(income - expenses)}</b></p>`;
+}
+
+// The month a pending fee belongs to: its fee month. A pending fee has no received date yet.
+function pendingMonth(fee) {
+  const text = String(fee.month || fee.date || "").slice(0, 7);
+  if (text === "") {
+    return "No date";
+  }
+  return text;
+}
+
+// One line about fees that are still pending. They are NOT counted as income above.
+function pendingHtml(pendingFees, pendingAmount) {
+  return `<p style="color:#555;font-size:13px">Pending fees (only for the months printed above, not counted as income): <b>${pendingFees.length}</b> fees, <b>${PKR(pendingAmount)}</b></p>`;
+}
+
+// Finds fees that look entered twice. Same rule as the Fees screen:
+// same client, date, type, month and amount. The first one is fine, the others are "extra".
+function duplicateFees(fees) {
+  const seen = {};
+  let extraCount = 0;
+  let extraAmount = 0;
+  for (const fee of fees) {
+    const key = [fee.patient, fee.date, fee.type, fee.amount, fee.month].join("|");
+    if (seen[key]) {
+      extraCount = extraCount + 1;
+      extraAmount = extraAmount + amt(fee);
+    }
+    seen[key] = true;
+  }
+  return { count: extraCount, amount: extraAmount };
+}
+
+// A red warning for the top of the print. Empty when there are no duplicates.
+function duplicateWarningHtml(fees) {
+  const duplicates = duplicateFees(fees);
+  if (duplicates.count === 0) {
+    return "";
+  }
+  return `<p style="color:#b00020;font-weight:bold">Warning: ${duplicates.count} fee(s) look entered twice (${PKR(duplicates.amount)}). Income may be counted twice.</p>`;
+}
+
 async function reports(){
  const [fe,lg]=await Promise.all([load("fees"),load("ledger")]),E=money(fe,lg),T={},K=e=>e.m||"No date";
  E.forEach(e=>{(T[K(e)]??={i:0,e:0})[e.t]+=e.amt});
@@ -1027,7 +1164,41 @@ async function reports(){
   const m=b.dataset.m,L=E.filter(x=>K(x)===m).sort((a,b)=>String(a.d).localeCompare(String(b.d))),I=L.filter(x=>x.t==="i").reduce((a,x)=>a+x.amt,0),X=L.filter(x=>x.t==="e").reduce((a,x)=>a+x.amt,0);
   tr.insertAdjacentHTML("afterend",`<tr class=det><td colspan=${shownColumns("reports",RCOLS).length+1}><div class=wrap><table><thead><tr><th>Date</th><th>Type</th><th>Source</th><th>Client</th><th>Details</th><th>Amount</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td><span class="pill ${x.t==="i"?"Present":"Absent"}">${x.t==="i"?"Income":"Expense"}</span></td><td>${esc(x.src)}</td><td>${esc(x.who)}</td><td>${esc(x.what)}</td><td>${PKR(x.amt)}</td></tr>`).join("")}</tbody></table></div><p><b>Income ${PKR(I)} &nbsp;−&nbsp; Expenses ${PKR(X)} &nbsp;=&nbsp; Net ${PKR(I-X)}</b> (${L.length} records)</p></td></tr>`)};
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- $("#pr").onclick=()=>printDoc("Monthly financial report",$(".wrap").innerHTML);
+ $("#pr").onclick = async () => {
+  const choice = await askPrintOptions("Print report", "Print", ms);
+  if (choice === null) {
+    return; // cancelled
+  }
+  // The month list (ms) is newest first. For ascending order, flip it.
+  let months = [choice.month];
+  if (choice.month === "*") {
+    months = [...ms];
+    if (choice.order === "asc") {
+      months.reverse();
+    }
+  }
+  let html = topNotesHtml() + duplicateWarningHtml(fe);
+  let printedRecords = [];
+  for (const month of months) {
+    const records = E.filter((record) => K(record) === month)
+      .sort((a, b) => String(a.d).localeCompare(String(b.d)));
+    if (choice.order === "desc") {
+      records.reverse();
+    }
+    html = html + monthReportHtml(month, records);
+    printedRecords = printedRecords.concat(records);
+  }
+  if (months.length > 1) {
+    html = html + grandTotalHtml(printedRecords);
+  }
+  const pendingShown = pend.filter((fee) => months.includes(pendingMonth(fee)));
+  let pendingAmount = 0;
+  for (const fee of pendingShown) {
+    pendingAmount = pendingAmount + amt(fee);
+  }
+  html = html + pendingHtml(pendingShown, pendingAmount);
+  printDoc("Monthly financial report", html);
+ };
  $("#dw").onclick=()=>{const d=newDialog(),nm=m=>m==="No date"?m:mon(m);
   d.innerHTML=`<h3 style="margin-top:0">Download report (opens in Excel)</h3><label>Which month?</label><select id=dm><option value="*">All months</option>${ms.map(m=>`<option value="${esc(m)}">${esc(nm(m))}</option>`).join("")}</select><p style="color:var(--mut);font-size:13px">The file has every income and expense record of the month, with that month's total income, total expenses and net at the end.</p><div class=row><button class=g id=c>Cancel</button><button id=go>Download</button></div>`;
   showDialog(d);
@@ -1054,5 +1225,4 @@ async function users(){
   showDialog(d);
   d.querySelector("#sv").onclick=async()=>{try{const a2=getAuth(initializeApp(cfg,"s"+Date.now())),cr=await createUserWithEmailAndPassword(a2,d.querySelector("#e").value.trim(),d.querySelector("#p").value);
    await setDoc(doc(db,"users",cr.user.uid),{name:d.querySelector("#n").value,email:d.querySelector("#e").value.trim(),role:d.querySelector("#r").value,createdAt:new Date().toISOString()});await signOut(a2);delete CACHE.users;d.remove();go()}catch(x){d.querySelector("#er").textContent="Could not create user: check email and password."}}}}
-</script></body>
-</html>
+</script></body></html>
