@@ -496,6 +496,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Check the chart after changing how attendance is saved |
 
+## Incident INC-022: The UI branch clashed with the live changes on `main`
+*Added: 30 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-022 |
+| Detected | 30 Dec 2026. 30 Dec 2026, when `main` (with the colleague's live changes) was merged into this branch |
+| Where | The fees list, the Edit form and the Reports print button in `public/index.html` |
+| Impact | Without a fix, the new design would have removed Payment status, S.No and overdue highlighting, or the print box |
+| Root cause | Both branches changed the same long lines. See INC-010 |
+| Fix | `main` was merged into this branch and the clash was fixed by hand. The new design keeps Payment status (Paid / Unpaid), S.No, the overdue highlight and the new print box |
+| Code | `crud` (list and edit form), the Reports print button; commit `b3392e8` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 30 Dec 2026 on a fake database: S.No, Payment status, Overdue, Edit form Paid / Unpaid fields, Pending only, print box and Show / hide all work, no errors |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Merge `main` into a long branch often, so clashes stay small |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
