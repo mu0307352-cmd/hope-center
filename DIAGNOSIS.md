@@ -462,6 +462,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Every new Firebase call must go through the busy wrappers |
 
+## Incident INC-020: Sign in page looked plain
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-020 |
+| Detected | 29 Dec 2026. The owner said the page was boring and asked for something more creative, then on 30 Dec said the moving waves looked odd and the logo should not move |
+| Where | The sign-in screen |
+| Impact | The first impression of the app was dull |
+| Root cause | The page was only a form |
+| Fix | A split page: a coloured side with the logo, a tagline and a short list of what the ERP has (appearing one after another), and a form side with a time-of-day greeting. The sound waves and the moving logo were removed on 30 Dec 2026 at the owner's request |
+| Code | `loginBrandHtml`, `featureListHtml`, `loginFormHtml`, `greetingText`; commits `b42003a`, `402c80c`, `8c56cc3` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 and 30 Dec 2026 on a fake database: desktop and phone looked fine, the logo does not move, the three points appear one by one, no errors |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Keep sign-in motion small and calm |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
