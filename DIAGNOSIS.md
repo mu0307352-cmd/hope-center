@@ -343,6 +343,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | New pages must use `simpleTableHtml` so they get Show / hide for free |
 
+## Incident INC-013: The same pop-up code was copied in four places
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-013 |
+| Detected | 29 Dec 2026. The owner asked for no repeated code |
+| Where | The Edit / Add, Fee history, Download report and Add user pop-ups |
+| Impact | Any change to pop-up behaviour had to be made four times, and one could be missed |
+| Root cause | Each pop-up created and opened its own dialog by hand |
+| Fix | Two shared functions, `newDialog(width)` and `showDialog(dialog)`, used by all four pop-ups. A shared `fieldBox` builds each form field |
+| Code | `newDialog`, `showDialog`, `fieldBox`; commit `bf19f22` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: all four pop-ups open and Cancel closes them |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Use `newDialog` for every new pop-up |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
