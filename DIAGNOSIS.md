@@ -394,6 +394,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Use `listHeaderHtml` so an embedded list never repeats the heading |
 
+## Incident INC-016: Accounts had no month filter
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-016 |
+| Detected | 29 Dec 2026. The owner said Accounts should be filtered by month like Fees |
+| Where | Accounts (Income and Expense) |
+| Impact | Staff could not look at one month of income or expenses |
+| Root cause | Only Fees had a month filter |
+| Fix | The month filter works for Fees and for any list that uses the ledger (`usesMonthFilter`) |
+| Code | `usesMonthFilter`, `monthKeyFor`; commit `0ef584c` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: Income shows Dec / Nov, Expense shows Dec / Oct, Fees is unchanged |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Ask `usesMonthFilter` instead of checking page names |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
