@@ -428,6 +428,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Clear the address whenever the session ends |
 
+## Incident INC-018: Sign in had no password eye and no Remember me
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-018 |
+| Detected | 29 Dec 2026. The owner asked for an eye button and a Remember me tick box |
+| Where | The sign-in screen |
+| Impact | Staff could not see what they typed. Shared computers stayed signed in, with no choice |
+| Root cause | The first sign-in screen only had the basics |
+| Fix | An eye button shows or hides the password. Remember me is ticked by default. Ticked keeps the sign-in after the browser closes, unticked ends it when the tab closes |
+| Code | `passwordFieldHtml`, `wirePasswordEye`, `persistenceFor`; commit `06171b7` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: the eye works. Ticked stays signed in in a new tab. Unticked is signed out in a new tab. A wrong password shows a clear message |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Remember me stays visible on the sign-in page |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
