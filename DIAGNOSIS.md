@@ -411,6 +411,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Ask `usesMonthFilter` instead of checking page names |
 
+## Incident INC-017: Signing out left the old page in the address
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-017 |
+| Detected | 29 Dec 2026. The owner signed out and the address still said `#appointments` |
+| Where | `signOutNow()` |
+| Impact | The next person to sign in could land on the previous person's page, and the old address stayed visible |
+| Root cause | Sign out did not clear the address |
+| Fix | `signOutNow()` clears the part after the `#`, then signs out |
+| Code | `signOutNow`; commit `c0cabd7` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: the address goes from `/#appointments` to `/` after sign out |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Clear the address whenever the session ends |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
