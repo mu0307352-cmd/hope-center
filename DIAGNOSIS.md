@@ -309,6 +309,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | 1. Deploy only from `main`, after a pull request. 2. Nobody deploys from a separate copy of the project. 3. Work on a branch, even for big changes. 4. Before any deploy, compare live with `main` |
 
+## Incident INC-011: Add / Edit form needed a scroll bar
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-011 |
+| Detected | 29 Dec 2026. The owner opened Edit on the Fees screen and saw a scroll bar |
+| Where | The Add / Edit pop-up (`edit` in `crud`) |
+| Impact | Staff had to scroll inside the pop-up to reach the Save button |
+| Root cause | The form stacked every field in one long column |
+| Fix | Fields now sit in a 3-column grid (2 columns on phones). Long text boxes use the full width. The pop-up is 780px wide |
+| Code | `crud` edit form, CSS `.fields`, `.fld.wide`; commit `7a985c8` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: no scroll bar for Fees, Clients, Staff, Appointments and Attendance at 1366x720 and 1280x600, and none on a phone. Save works |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Check every new form at a small laptop size before saving it |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
