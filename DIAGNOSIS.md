@@ -326,6 +326,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Check every new form at a small laptop size before saving it |
 
+## Incident INC-012: No way to hide or show table columns
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-012 |
+| Detected | 29 Dec 2026. The owner asked for a way to hide a column such as Receipt # |
+| Where | Every table page (lists, Reports, Users) |
+| Impact | Tables were crowded. Staff could not remove columns they never use |
+| Root cause | Columns were fixed in the code |
+| Fix | A **Show / hide** button (with a columns icon) on every table page. The choice is remembered per list in the browser. The last column cannot be hidden. The box closes on an outside click. Built as shared functions (`columnPickerHtml`, `wireColumnPicker`, `simpleTableHtml`) so nothing is repeated |
+| Code | `public/index.html`; commits `8122b43`, `bd990b2`, `749888b` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: hide and show work, the choice stays after a reload, it is separate for each list, Show all works, all 9 table pages have the button, month bars and pages are fine |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | New pages must use `simpleTableHtml` so they get Show / hide for free |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
