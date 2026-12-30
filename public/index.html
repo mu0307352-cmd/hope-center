@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRACTICE - Hope ERP</title>
+<title>Hope Speech-Hearing Center</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#17303b;--mut:#5d7480;--bg:#f2f6f7;--card:#fff;--line:#dbe5e8;--pri:#0e7c86;--pri2:#0a5c64;--warn:#d9573b;--ok:#2f9e6b}
@@ -45,10 +45,10 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* 1) PASTE YOUR FIREBASE CONFIG HERE (Firebase Console > Project settings > Your apps) */
-const cfg={apiKey:"PASTE_API_KEY",authDomain:"PASTE.firebaseapp.com",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE.appspot.com",messagingSenderId:"PASTE",appId:"PASTE"};
+const cfg={apiKey:"AIzaSyDan1cG7EAeXdYt5EbKg1hQIPeLa16BubA",authDomain:"hope-speech-hearing-center.firebaseapp.com",projectId:"hope-speech-hearing-center",storageBucket:"hope-speech-hearing-center.firebasestorage.app",messagingSenderId:"158039736072",appId:"1:158039736072:web:ddd7fd8bfccbb7e6be76bd"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 
 const DIAG=["Autism Spectrum Disorder (ASD)", "Attention-Deficit/Hyperactivity Disorder (ADHD)", "Speech Delay", "Language Delay and Developmental Language Disorder (DLD)", "Speech Sound and Articulation Disorders", "Stammering (Stuttering)", "Hearing Impairment and Hearing Loss", "Intellectual Disability", "Global Developmental Delay (GDD)", "Down Syndrome", "Cerebral Palsy", "Learning Disabilities (Dyslexia, Dysgraphia, and Dyscalculia)", "Behavioral and Emotional Regulation Difficulties", "Sensory Processing Difficulties", "Social Communication Disorders", "Voice Disorders and Hoarseness", "Childhood Apraxia of Speech", "Feeding and Oral-Motor Difficulties", "Developmental Coordination Difficulties", "Communication Difficulties Associated with Neurological Disorders", "Other"];
@@ -93,10 +93,10 @@ const late=r=>!!(r.due&&!r.sub&&r.due<today());
 const mon=v=>{const [y,m]=String(v).split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"short",year:"numeric"})};
 const fmt=(r,k)=>k==="reason"?`<span title="${esc(r.reason)}">${esc(String(r.reason||"").slice(0,40))}${String(r.reason||"").length>40?"…":""}</span>`:k==="month"&&r.month?esc(mon(r.month)):k==="due"&&late(r)?`<span class="pill Absent">Overdue</span> ${esc(r.due)}`:k==="due"&&!recd(r)?`<span class="pill Absent">Pending</span> ${esc(r.due)}`:k==="kind"?esc(kindName(r.kind)):k==="amount"||k==="salary"?PKR(r[k]):k==="status"?`<span class="pill ${esc(r[k])}">${esc(r[k])}</span>`:esc(val(r,k));
 
-function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin+location.pathname.replace(/[^/]*$/,"")}logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
+function printDoc(title,body){const w=open("","_blank");w.document.write(`<title>${title}</title><style>body{font:14px system-ui;padding:28px;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style><div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0e7c86;padding-bottom:10px;margin-bottom:12px"><img src="${location.origin}/logo.png" alt="" style="height:70px" onerror="this.remove()"><div><h1 style="margin:0;font-size:20px">Hope Speech-Hearing &amp; Autism Care Center Sargodha</h1><div style="color:#444">Contact: 03006095139, 03006105139</div></div></div><p style="margin:0 0 10px;color:#666">${title}</p>${body}`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
 
 /* ---------- login ---------- */
-function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center (PRACTICE)</h2>
+function loginView(msg=""){root.innerHTML=`<div id=login><h2 style="margin-top:0">Hope Speech-Hearing Center</h2>
 <label>Email</label><input id=em type=email autocomplete=username><label style="display:block;margin-top:10px">Password</label><input id=pw type=password autocomplete=current-password>
 <p class=err id=er>${esc(msg)}</p><button id=go style="width:100%">Sign in</button></div>`;
  const go=async()=>{try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}catch(e){$("#er").textContent="Wrong email or password."}};
@@ -108,7 +108,7 @@ onAuthStateChanged(auth,async u=>{
  if(!s.exists()||!PERM[s.data().role]){await signOut(auth);return loginView("This account has no access. Ask the administrator.")}
  me={uid:u.uid,...s.data()};shell();preload();go()});
 
-function shell(){root.innerHTML=`<div class=app><nav><h1>Hope ERP · PRACTICE</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
+function shell(){root.innerHTML=`<div class=app><nav><h1>Hope ERP</h1><small>${esc(me.name||me.email)} · ${esc(me.role)}</small>
 ${NAV.filter(n=>can(n[0])).map(n=>`<a data-m=${n[0]}>${n[1]}</a>`).join("")}<a id=out>Sign out</a></nav><main id=main></main></div>`;
  document.querySelectorAll("nav a[data-m]").forEach(a=>a.onclick=()=>{FP=false;if(location.hash.slice(1)===a.dataset.m)go();else location.hash=a.dataset.m});
  $("#out").onclick=()=>signOut(auth)}
@@ -244,18 +244,15 @@ function dl(name,type,text){const a=document.createElement("a");a.href=URL.creat
 /* ---------- users & backup ---------- */
 async function users(){
  const U=await load("users");
- $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2><button id=bk class=g>Download full backup (JSON)</button><button id=imp class=g>Import backup (practice only)</button><input type=file id=impf accept=".json" hidden><button id=add>Add user</button></div>
+ $("#main").innerHTML=`<div class=bar><h2>Users & backup</h2><button id=bk class=g>Download full backup (JSON)</button><button id=add>Add user</button></div>
  <div class=wrap><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.id!==me.uid?`<button class="s d" data-i=${u.id}>Remove access</button>`:"(you)"}</td></tr>`).join("")}</tbody></table></div>
  <p style="color:var(--mut)">Daily automatic cloud backups are configured on Google Cloud (see README). This button saves an extra copy to your computer.</p>`;
  $("#bk").onclick=async()=>{const all={};for(const c of ["users","patients","appointments","fees","ledger","staff","progress"])all[c]=await fetchC(c);dl(`hope-backup-${today()}.json`,"application/json",JSON.stringify(all,null,1))};
- $("#imp").onclick=()=>$("#impf").click();
- $("#impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const D=JSON.parse(await f.text());let n=0;
-  for(const c of ["patients","appointments","fees","ledger","staff","staffatt","progress"]){const A=D[c]||[];for(let i=0;i<A.length;i+=400){const b=writeBatch(db);A.slice(i,i+400).forEach(r=>{const {id,...x}=r;b.set(doc(db,c,id),x);n++});await b.commit()}}
-  for(const k in CACHE)delete CACHE[k];alert(n+" records imported.");go()}catch(x){alert("Import failed: "+x.message)}};
  $("tbody").onclick=async e=>{const b=e.target.closest("button");if(b&&confirm("Remove this user's access?")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
  $("#add").onclick=()=>{const d=document.createElement("dialog");
   d.innerHTML=`<h3 style="margin-top:0">Add user</h3><label>Name</label><input id=n><label>Email</label><input id=e type=email><label>Temporary password (min 6)</label><input id=p><label>Role</label><select id=r>${Object.keys(PERM).map(r=>`<option>${r}</option>`)}</select><p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Create user</button></div>`;
   document.body.appendChild(d);d.showModal();d.querySelector("#c").onclick=()=>d.remove();
   d.querySelector("#sv").onclick=async()=>{try{const a2=getAuth(initializeApp(cfg,"s"+Date.now())),cr=await createUserWithEmailAndPassword(a2,d.querySelector("#e").value.trim(),d.querySelector("#p").value);
    await setDoc(doc(db,"users",cr.user.uid),{name:d.querySelector("#n").value,email:d.querySelector("#e").value.trim(),role:d.querySelector("#r").value,createdAt:new Date().toISOString()});await signOut(a2);delete CACHE.users;d.remove();go()}catch(x){d.querySelector("#er").textContent="Could not create user: check email and password."}}}}
-</script></body></html>
+</script></body>
+</html>
