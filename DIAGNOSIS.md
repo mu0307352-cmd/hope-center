@@ -377,6 +377,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Build new pages with `pageHeaderHtml` and `toolsHtml` |
 
+## Incident INC-015: Accounts page layout was unclear
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-015 |
+| Detected | 29 Dec 2026. The owner said Add should be on top and Income / Expense below |
+| Where | The Accounts page (`acct`) |
+| Impact | Two headings and the Add button were in a confusing place |
+| Root cause | The Accounts page repeated the heading inside the list |
+| Fix | One heading, Add at the right, the Income / Expense switch below it |
+| Code | `acct`, `listHeaderHtml`; commit `f77379b` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: one heading, Add opens in both Income and Expense, the switch works |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Use `listHeaderHtml` so an embedded list never repeats the heading |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
