@@ -360,6 +360,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Use `newDialog` for every new pop-up |
 
+## Incident INC-014: Top of each list page was crowded
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-014 |
+| Detected | 29 Dec 2026. The owner pointed at the Fees page: the heading sat in the middle of the buttons and filters |
+| Where | The top of every list, Reports and Users page |
+| Impact | The heading wrapped, buttons and filters were mixed, and the page was hard to read |
+| Root cause | Heading, search, filters and buttons were all in one row |
+| Fix | Row one: the heading with the main buttons (Add, Print / Download, Backup / Add user). Row two: search and filters, with Show / hide at the right. Shared functions `pageHeaderHtml`, `toolsHtml`, `listHeaderHtml` |
+| Code | `public/index.html`; commit `670fabb` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: the heading stays on one line on all 8 pages at 1366, 1280 and 390 pixels. Search, Add, Download and Add user work |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Build new pages with `pageHeaderHtml` and `toolsHtml` |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
