@@ -479,6 +479,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Keep sign-in motion small and calm |
 
+## Incident INC-021: Dashboard had no staff attendance chart
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-021 |
+| Detected | 29 Dec 2026. The owner wanted to see staff attendance over time |
+| Where | The Dashboard (`dash`) |
+| Impact | Nobody could see how often staff were present or late |
+| Root cause | Only today's attendance was shown |
+| Fix | A monthly chart for the last 6 months (present and late as a percent). Months with no data show a dash |
+| Code | `staffChartHtml`; commit `15223df` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database: Oct 75%, Nov 50%, Dec 90%, other months a dash |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Check the chart after changing how attendance is saved |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
