@@ -445,6 +445,23 @@ The charset fix also applies to receipts, fee history and progress reports. Seri
 | Status | Fixed on the branch. Resolved when merged and deployed |
 | Prevention | Remember me stays visible on the sign-in page |
 
+## Incident INC-019: No loading feedback, and a blank page while data loaded
+*Added: 29 Dec 2026*
+
+| Field | Detail |
+|---|---|
+| ID | INC-019 |
+| Detected | 29 Dec 2026. The owner saw lag with nothing on screen, and asked for a loading bar and a skeleton |
+| Where | The whole app (every Firebase call) |
+| Impact | Staff could not tell if the app was working or frozen |
+| Root cause | The app waited for the data with no sign of progress |
+| Fix | A thin progress bar at the top for every Firebase call (`withBusy`), a loading screen, "Signing in…" on the button, and a grey skeleton page while data arrives. The wait itself is the whole list being fetched, so real paging is only needed if data grows very big |
+| Code | `withBusy`, `loadingScreenHtml`, `skeletonHtml`, `READY`; commits `83a42d1`, `6000085` |
+| Branch | `feature/ui-improvements` (pull request #3) |
+| Tested | 29 Dec 2026 on a fake database with the network slowed on purpose: the bar and the skeleton appeared and went away when data arrived. No errors |
+| Status | Fixed on the branch. Resolved when merged and deployed |
+| Prevention | Every new Firebase call must go through the busy wrappers |
+
 ## Later: a reusable "Are you sure?" pop-up for delete
 *Added: 29 Dec 2026* | Status: To do (after the print work)
 
