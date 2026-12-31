@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hope Speech-Hearing Center</title>
+<link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#17303b;--mut:#5d7480;--bg:#f2f6f7;--card:#fff;--line:#dbe5e8;--pri:#0e7c86;--pri2:#0a5c64;--warn:#d9573b;--ok:#2f9e6b}
@@ -71,7 +72,7 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 @media(max-width:760px){.loginpage{grid-template-columns:1fr}.brandside{padding:28px 24px}.brandside h1{font-size:24px}.features{margin-top:16px;gap:8px;font-size:14px}.logotile{width:60px;height:60px;margin-bottom:14px}.logotile img{width:42px;height:42px}.formside{padding:20px 16px}}
 .err{color:var(--warn);min-height:20px}.pill{padding:2px 9px;border-radius:99px;background:#e6eef0;font-size:12px}
 .pill.Attended,.pill.Active,.pill.Present{background:#d6f0e3}.pill.Absent,.pill.Cancelled{background:#fbdcd4}
-@media(max-width:760px){.fields{grid-template-columns:1fr 1fr}#navtoggle.brand{display:none}.app.slim .label{display:inline}.app.slim nav a{padding:9px 12px}.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
+@media(max-width:760px){nav a[data-m],nav a#out{margin-bottom:0}.fields{grid-template-columns:1fr 1fr}#navtoggle.brand{display:none}.app.slim .label{display:inline}.app.slim nav a{padding:9px 12px}.app{display:block}nav{height:auto;position:static;display:flex;overflow-x:auto;padding:8px;gap:4px}nav h1,nav small{display:none}nav a{white-space:nowrap}main{padding:14px}.bar input{width:100%}}
 [hidden]{display:none!important}
 .tot{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:10px;text-align:right}
 .tile[data-go]{cursor:pointer}.tile[data-go]:hover{box-shadow:0 2px 10px #0002}
@@ -84,6 +85,13 @@ dialog label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.ro
 .pend td{background:#fdecea;color:#b42318}
 .over td{background:#f8c9c3;font-weight:700;color:#8f1d12}
 .det td{background:#f7fafb;white-space:normal}tfoot td{background:#eaf1f3}
+nav a[data-m],nav a#out{margin-bottom:6px}
+#tb td button.s+button.s{margin-left:8px}
+#tb button[data-a=ed],#tb button[data-a=dl]{min-width:36px;padding:7px 9px}
+.confirm{width:min(440px,94vw)}.confirm h3{margin:0 0 8px}.confirm dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0;padding:12px 14px;background:var(--bg);border-radius:10px}.confirm dt{color:var(--mut)}.confirm dd{margin:0;font-weight:700;overflow-wrap:anywhere}.confirm .note{margin:0;color:var(--warn)}
+.clock{color:var(--mut);font-weight:700}
+.hsum{margin:12px 0}
+.pill.Paid{background:#d6f0e3}.pill.Pending{background:#fdecea}.pill.Overdue{background:#f8c9c3}
 </style></head><body>
 <div id="busybar"></div>
 <div id="root"><div class="loading loadscreen" role=status><div class=spinner></div>Loading Hope ERP…</div></div>
@@ -405,7 +413,7 @@ ${NAV.filter(canSeeNavItem).map(navLinkHtml).join("")}<a id=out title="Sign out"
  $("#navtoggle").onclick=toggleNavMode;showNavMode()}
 addEventListener("hashchange",()=>me&&go());
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.basis!==undefined){BASIS=t.value;try{localStorage.setItem("hopeBasis",BASIS)}catch(x){}go()}});
-const goTile=t=>{if(!me||!t)return;resetListFilters();if(t.dataset.go==="fees")FP=true;location.hash=t.dataset.go};
+const goTile=t=>{if(!me||!t)return;resetListFilters();if(t.dataset.go==="fees")FP=true;if(t.dataset.status){PS=t.dataset.status;PAGE=1}location.hash=t.dataset.go};
 document.addEventListener("click",e=>goTile(e.target.closest(".tile[data-go]")));
 document.addEventListener("keydown",e=>{if(e.key==="Enter")goTile(e.target.closest&&e.target.closest(".tile[data-go]"))});
 async function go(skip){
@@ -537,10 +545,10 @@ async function dash(){
  const ym=o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")},cur=ym(0),prev=ym(-1);
  const staffTile=()=>staffTileHtml(staffCardInfo(sa,cur,today()),(st||[]).filter(x=>x.status!=="Left").length,cur,today());
  const finTiles=m=>`<div class="tile p"><b>${PKR(income(m))}</b><span>Income · ${mon(m)}</span></div><div class="tile n"><b>${PKR(exp(m))}</b><span>Expenses · ${mon(m)}</span></div><div class=tile><b>${PKR(income(m)-exp(m))}</b><span>Net · ${mon(m)}</span></div>`;
- $("#main").innerHTML=`<div class=bar><h2>Dashboard</h2></div><div class=tiles>
- <div class=tile><b>${pt.filter(p=>p.status==="Active").length}</b><span>Active clients</span></div>
- <div class=tile><b>${pt.filter(p=>p.status==="Discharged").length}</b><span>Discharged clients</span></div>
- <div class=tile><b>${pt.filter(p=>p.status==="Child on leave").length}</b><span>Child on leave</span></div>
+ $("#main").innerHTML=`<div class=bar><h2>Dashboard</h2><span class=clock id=clock>${clockText()}</span></div><div class=tiles>
+ <div class=tile data-go=patients data-status="Active" tabindex=0 role=link><b>${pt.filter(p=>p.status==="Active").length}</b><span>Active clients</span></div>
+ <div class=tile data-go=patients data-status="Discharged" tabindex=0 role=link><b>${pt.filter(p=>p.status==="Discharged").length}</b><span>Discharged clients</span></div>
+ <div class=tile data-go=patients data-status="Child on leave" tabindex=0 role=link><b>${pt.filter(p=>p.status==="Child on leave").length}</b><span>Child on leave</span></div>
  ${pt.some(p=>!KS.includes(p.status))?`<div class="tile n"><b>${pt.filter(p=>!KS.includes(p.status)).length}</b><span>Status not set</span></div>`:""}
  ${can("appointments")?`<div class=tile data-go=appointments tabindex=0 role=link><b>${td.length}</b><span>Appointments today</span></div>`:""}
  ${can("staffatt")?staffTile():""}
@@ -586,6 +594,129 @@ function showDialog(dialog) {
   document.body.appendChild(dialog);
   dialog.showModal();
   dialog.querySelector("#c").onclick = () => dialog.remove();
+}
+
+// ---------- Dates that are easy to read ----------
+// "2026-12-31" becomes "31 Dec 2026". An empty date shows a dash.
+function niceDate(text) {
+  if (!text) {
+    return "–";
+  }
+  const date = new Date(text + "T00:00:00");
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// The moment a record was saved, for example "31 Dec 2026, 12:05 pm".
+function niceDateTime(text) {
+  if (!text) {
+    return "–";
+  }
+  const date = new Date(text);
+  const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const time = date.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+  return day + ", " + time;
+}
+
+// ---------- Dashboard clock ----------
+function clockText() {
+  const now = new Date();
+  const day = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const time = now.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+  return day + " · " + time;
+}
+
+// Keep the clock right while the dashboard is open.
+setInterval(() => {
+  const clock = $("#clock");
+  if (clock) {
+    clock.textContent = clockText();
+  }
+}, 1000);
+
+// ---------- "Are you sure?" pop-up (used before anything is removed) ----------
+// details: a list of [label, value]. Answers true (go ahead) or false (cancel).
+function askConfirm(title, details, note, buttonText) {
+  return new Promise((resolve) => {
+    const box = newDialog();
+    box.className = "confirm";
+    let rows = "";
+    for (const [label, value] of details) {
+      if (value) {
+        rows = rows + `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
+      }
+    }
+    box.innerHTML = `<h3>${esc(title)}</h3><dl>${rows}</dl><p class=note>${esc(note)}</p>
+      <div class=row><button class=g data-no autofocus>Cancel</button><button class=d data-yes>${esc(buttonText)}</button></div>`;
+    document.body.appendChild(box);
+    box.showModal();
+    const finish = (answer) => {
+      box.remove();
+      resolve(answer);
+    };
+    box.querySelector("[data-yes]").onclick = () => finish(true);
+    box.querySelector("[data-no]").onclick = () => finish(false);
+    box.addEventListener("cancel", () => finish(false));
+  });
+}
+
+// Ask before deleting one record from a list, showing which record it is.
+function askDelete(moduleName, record) {
+  const kinds = { patients: "client", appointments: "appointment", fees: "fee record", staff: "staff record",
+    progress: "progress report", staffatt: "attendance record", assess: "income record", expense: "expense record" };
+  const details = [
+    ["Name", record.patient_n || record.staff_n || record.name],
+    ["Receipt #", record.receipt],
+    ["Type", record.type || kindName(record.kind)],
+    ["Category", record.category],
+    ["Description", record.desc],
+    ["Status", record.status],
+  ];
+  if (record.date) {
+    details.push(["Date", niceDate(record.date)]);
+  }
+  if (record.amount) {
+    details.push(["Amount", PKR(record.amount)]);
+  }
+  let note = "This will be deleted permanently. You cannot undo it.";
+  if (moduleName === "patients") {
+    note = note + " The client's fees and other records are not deleted.";
+  }
+  return askConfirm(`Delete this ${kinds[moduleName]}?`, details, note, "Yes, delete");
+}
+
+// ---------- Fee history (opened from the Clients list) ----------
+// The status of one fee: Paid, Overdue or Pending.
+function feeStatus(fee) {
+  if (recd(fee)) {
+    return "Paid";
+  }
+  if (late(fee)) {
+    return "Overdue";
+  }
+  return "Pending";
+}
+
+// Four totals on top, then one row for every fee.
+function feeHistoryHtml(fees) {
+  const sums = { Total: 0, Paid: 0, Pending: 0, Overdue: 0 };
+  let rows = "";
+  for (const fee of fees) {
+    const status = feeStatus(fee);
+    sums.Total = sums.Total + amt(fee);
+    sums[status] = sums[status] + amt(fee);
+    rows = rows + `<tr><td>${esc(mon(fee.month || String(fee.date).slice(0, 7)))}</td><td>${esc(fee.type)}</td><td>${PKR(amt(fee))}</td>
+      <td><span class="pill ${status}">${status}</span></td><td>${esc(niceDate(fee.due))}</td><td>${esc(niceDate(fee.sub))}</td>
+      <td>${esc(niceDateTime(fee.createdAt))}</td></tr>`;
+  }
+  if (fees.length === 0) {
+    rows = "<tr><td colspan=7>No fee records yet.</td></tr>";
+  }
+  return `<div class="tiles hsum">
+    <div class=tile><b>${PKR(sums.Total)}</b> <span>Total of ${fees.length} fees</span></div>
+    <div class="tile p"><b>${PKR(sums.Paid)}</b> <span>Paid</span></div>
+    <div class=tile><b>${PKR(sums.Pending)}</b> <span>Pending (not yet due)</span></div>
+    <div class="tile n"><b>${PKR(sums.Overdue)}</b> <span>Overdue</span></div></div>
+    <div class=wrap><table><thead><tr><th>Fee month</th><th>Fee type</th><th>Amount</th><th>Status</th><th>Due date</th><th>Paid on</th><th>Entered on (date and time)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // ---------- Lists: choose which columns to show ----------
@@ -998,13 +1129,12 @@ async function crud(m,host=$("#main")){
  $("#tb").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const r=rows.find(x=>x.id===b.dataset.i),a=b.dataset.a;
   if(a==="ey"){const sp=b.parentElement.querySelector("span[data-ph]"),on=sp.dataset.on==="1";sp.dataset.on=on?"0":"1";sp.textContent=on?"••••••••":r.phone;return}
   if(a==="ed")edit(r);
-  if(a==="dl"&&confirm("Delete this record permanently?")){await deleteDoc(doc(db,col,r.id));delete CACHE[col];go()}
+  if(a==="dl"&&await askDelete(m,r)){await deleteDoc(doc(db,col,r.id));delete CACHE[col];go()}
   if(a==="rc")printDoc("Receipt / Invoice "+r.receipt,`<table><tr><td>Receipt no.</td><td>${esc(r.receipt)}</td></tr><tr><td>Date</td><td>${esc(r.date)}</td></tr><tr><td>Due date</td><td>${esc(r.due)}</td></tr><tr><td>Submission date</td><td>${esc(r.sub)}</td></tr><tr><td>Fee for month</td><td>${esc(r.month?mon(r.month):"")}</td></tr><tr><td>Client</td><td>${esc(r.patient_n)}</td></tr><tr><td>For</td><td>${esc(r.type)} ${esc(r.note)}</td></tr><tr><td>Paid by</td><td>${esc(r.method)}</td></tr><tr><td><b>Amount received</b></td><td><b>${PKR(r.amount)}</b></td></tr></table><p style="margin-top:50px">Signature: ____________</p>`);
   if(a==="hs"){const F=(await load("fees")).filter(x=>x.patient===r.id).sort((a,b)=>String(b.month||String(b.date).slice(0,7)).localeCompare(String(a.month||String(a.date).slice(0,7))));
-   const st=x=>x.sub?"Paid":late(x)?"Overdue":x.due?"Pending":"Recorded",sum=L=>L.reduce((a,x)=>a+Number(x.amount||0),0),d=newDialog("min(780px,96vw)");
-   const tbl=`<div class=wrap><table><thead><tr><th>Month</th><th>Fee type</th><th>Amount</th><th>Due date</th><th>Submission date</th><th>Status</th></tr></thead><tbody>${F.map(x=>`<tr><td>${esc(mon(x.month||String(x.date).slice(0,7)))}</td><td>${esc(x.type)}</td><td>${PKR(x.amount)}</td><td>${esc(x.due)}</td><td>${esc(x.sub)}</td><td>${st(x)}</td></tr>`).join("")||"<tr><td colspan=6>No fee records yet.</td></tr>"}</tbody></table></div>`;
-   d.innerHTML=`<h3 style="margin-top:0">Fee history: ${esc(r.name)}</h3>${tbl}<p><b>Total recorded: ${PKR(sum(F))}</b> &nbsp; Overdue: ${PKR(sum(F.filter(late)))}</p><div class=row><button class=g id=pr2>Print</button><button id=c>Close</button></div>`;
-   showDialog(d);d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),tbl)}
+   const d=newDialog("min(980px,96vw)"),history=feeHistoryHtml(F);
+   d.innerHTML=`<h3 style="margin-top:0">Fee history: ${esc(r.name)}</h3>${history}<div class=row><button class=g id=pr2>Print</button><button id=c>Close</button></div>`;
+   showDialog(d);d.querySelector("#pr2").onclick=()=>printDoc("Fee history: "+esc(r.name),history)}
   if(a==="pr"){const L=rows.filter(x=>x.patient===r.patient).sort((a,b)=>a.date.localeCompare(b.date));
    printDoc("Progress report: "+esc(r.patient_n),`<table><tr><th>Date</th><th>Goal</th><th>Activities</th><th>Score</th><th>Notes</th></tr>${L.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.goal)}</td><td>${esc(x.activity)}</td><td>${esc(x.score)}/100</td><td>${esc(x.notes)}</td></tr>`).join("")}</table>`)}}}
 
@@ -1219,7 +1349,7 @@ async function users(){
  <p style="color:var(--mut)">Daily automatic cloud backups are configured on Google Cloud (see README). This button saves an extra copy to your computer.</p>`;
  wireColumnPicker("users",users);
  $("#bk").onclick=async()=>{const all={};for(const c of ["users","patients","appointments","fees","ledger","staff","progress"])all[c]=await fetchC(c);dl(`hope-backup-${today()}.json`,"application/json",JSON.stringify(all,null,1))};
- $("tbody").onclick=async e=>{const b=e.target.closest("button");if(b&&confirm("Remove this user's access?")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
+ $("tbody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const u=U.find(x=>x.id===b.dataset.i);if(await askConfirm("Remove this user's access?",[["Name",u.name],["Email",u.email],["Role",u.role]],"This person will not be able to use the app any more.","Yes, remove")){await deleteDoc(doc(db,"users",b.dataset.i));delete CACHE.users;go()}};
  $("#add").onclick=()=>{const d=newDialog();
   d.innerHTML=`<h3 style="margin-top:0">Add user</h3><label>Name</label><input id=n><label>Email</label><input id=e type=email><label>Temporary password (min 6)</label><input id=p><label>Role</label><select id=r>${Object.keys(PERM).map(r=>`<option>${r}</option>`)}</select><p class=err id=er></p><div class=row><button class=g id=c>Cancel</button><button id=sv>Create user</button></div>`;
   showDialog(d);
